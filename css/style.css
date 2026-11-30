@@ -70,8 +70,6 @@
 }
 .hero__handle:hover { color: var(--color-accent); border-bottom-color: currentColor; }
 
-.hero__head { margin-top: var(--space-xl); font-size: var(--text-display); max-width: 18ch; }
-.hero__lead { margin-top: var(--space-lg); font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
 .hero__actions { margin-top: var(--space-xl); display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap; }
 .btn {
   display: inline-flex;
