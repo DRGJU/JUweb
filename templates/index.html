@@ -49,16 +49,14 @@
               <a class="hero__handle" href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">github.com/DRGJU</a>
             </div>
           </div>
-          <div class="hero__actions">
-            <a class="btn" href="{{LATEST_HREF}}">读最新一篇</a>
-          </div>
           <dl class="hero__facts">
             <div><dt>全部文章</dt><dd>{{ARTICLE_COUNT}}</dd></div>
             <div><dt>当前期号</dt><dd>{{VERSION}}</dd></div>
             <div><dt>最近更新</dt><dd>{{UPDATED_AT}}</dd></div>
           </dl>
         </div>
-        <aside class="hero__latest" aria-label="最新一篇">
+        <aside class="hero__latest" aria-label="最新文章">
+          <p class="hero__latest-label">最新文章</p>
           <a class="hero__latest-title" href="{{LATEST_HREF}}">{{LATEST_TITLE}}</a>
           <time class="hero__latest-date" datetime="{{LATEST_DATE}}">{{LATEST_DATE}}，{{LATEST_CATEGORY}}</time>
         </aside>
