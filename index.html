@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,13 @@
   <meta property="og:url" content="https://drgju.github.io/JUweb/">
   <link rel="canonical" href="https://drgju.github.io/JUweb/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./css/style.css">
   <script type="module" src="./js/app.js"></script>
 </head>
@@ -24,7 +31,7 @@
       <nav class="masthead__nav" aria-label="主导航">
         <a href="#articles">文章</a>
         <a href="#about">关于</a>
-        <button id="themeToggle" type="button" aria-pressed="false">深色</button>
+        <button id="themeToggle" type="button" aria-pressed="true">浅色</button>
       </nav>
     </div>
   </header>

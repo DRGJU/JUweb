@@ -92,7 +92,7 @@ npm test           # 核心逻辑单元测试
 - **形态**：Index-First。首屏即报头 + 标题 + 一句 + 一个动作，归档行紧随其后；收尾是把「关于我」与页脚合并的刊记 band（超大刊名字标 + 自述 + 真实刊记表）。
 - **文章页**：标题区保持全宽原样（标题 26ch），正文在 1440px 容器内铺满（16px / 1.75 行高），不收进窄阅读栏；代码块为 `--color-paper-2` 浅底 + 等宽字体；表格为发丝线网格、表头以双线收口。
 - **字体**：显示与正文用衬线栈（`Zilla Slab` / `Spectral` / `Noto Serif SC`，缺失时回退系统衬线），代码用等宽栈。**不请求 Google Fonts**。
-- **主题切换**：报头右侧「深色 / 浅色」按钮，默认浅色；深色由同一套色阶派生，不反转色相。
+- **主题切换**：**默认深色**，报头右侧「浅色 / 深色」按钮切换；两套色阶同源、不反转色相。选择写入 `localStorage`（`juweb:theme`），模板在 CSS 生效前用内联脚本恢复，避免刷新与站内跳转时闪回深色。
 - **悬浮控件**：左下圆形音乐按钮（`preload="none"`，点击才加载，播放中双环转干砖色）；右下圆形回到顶部按钮（页首隐藏，滚动超过 240px 后出现）。两者都是纸面底 + 墨色同心环、八态齐全，样式与逻辑见 `css/float-controls.css` / `js/controls.js`，八态预览见 `float-controls.preview.html`。如不需要音乐，删除 `media/bgyy.mp3` 与 `templates/controls.html` 中的音乐按钮即可。
 - **可访问性**：`skip-link`、即时焦点环、`aria-pressed` / `aria-current`、`prefers-reduced-motion` 回退、语义化标题层级。
 
