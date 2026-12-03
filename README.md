@@ -24,6 +24,8 @@ npm test           # 核心逻辑单元测试
 2. 运行 `npm run build`。
 3. 提交并推送仓库，GitHub Pages 自动发布。
 
+> 同步到部署仓库时**必须全量拷 `posts/`**，不能只拷新增的那一篇：期号写在每一篇文章页的报头与页脚，`version` 加一后全部文章页都会变。只拷新文章会让旧文章页停留在上一期。
+
 `index.html` 与 `posts/*.html` 是**生成物**，请改 `templates/` 下的模板或 `data/articles.json`，不要直接改生成页。
 
 ## 数据结构
