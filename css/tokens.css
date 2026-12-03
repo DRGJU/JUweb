@@ -12,10 +12,13 @@
   --color-paper: oklch(94% 0.011 92); --color-paper-2: oklch(90.5% 0.015 88); --color-paper-3: oklch(87% 0.017 86);
   --color-ink: oklch(17% 0.012 60); --color-ink-2: oklch(27% 0.012 58); --color-muted: oklch(46% 0.014 60);
   --color-rule: oklch(68% 0.016 75); --color-rule-2: oklch(34% 0.012 60);
+  --color-code-bg: oklch(89.5% 0.015 88); --color-code-chip: oklch(88% 0.016 86);
+  --color-code-rule: oklch(70% 0.016 78); --color-code-ink: oklch(21% 0.012 60);
   --color-accent: oklch(44% 0.13 32); --color-accent-ink: oklch(95% 0.012 90); --color-focus: oklch(48% 0.17 32);
   --font-display: "Zilla Slab", "Noto Serif SC", "Songti SC", "SimSun", ui-serif, Georgia, serif;
   --font-body: "Spectral", "Noto Serif SC", "Songti SC", "SimSun", ui-serif, Georgia, serif;
   --font-outlier: "Libre Franklin", "PingFang SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans Mono", ui-monospace, monospace;
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.02em; --display-weight: 700;
@@ -27,5 +30,8 @@
   --color-paper: oklch(17% 0.012 60); --color-paper-2: oklch(22% 0.014 58); --color-paper-3: oklch(27% 0.016 56);
   --color-ink: oklch(94% 0.011 92); --color-ink-2: oklch(84% 0.012 90); --color-muted: oklch(68% 0.014 70);
   --color-rule: oklch(45% 0.014 62); --color-rule-2: oklch(72% 0.012 70);
+  /* 深色下代码块用下沉底色（低于纸面 17%），靠明度差与描边脱离正文 */
+  --color-code-bg: oklch(12% 0.010 60); --color-code-chip: oklch(28% 0.014 58);
+  --color-code-rule: oklch(45% 0.014 62); --color-code-ink: oklch(93% 0.010 92);
   --color-accent: oklch(72% 0.12 32); --color-accent-ink: oklch(17% 0.012 60); --color-focus: oklch(76% 0.16 32);
 }

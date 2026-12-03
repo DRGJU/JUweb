@@ -163,9 +163,27 @@
 .post__body figure { margin-block: var(--space-2xl); }
 .post__body figure img { margin-block: 0; }
 .post__body figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
-.post__body pre { padding: var(--space-md); background: var(--color-paper-2); overflow-x: auto; }
-.post__body code { background: var(--color-paper-2); padding-inline: var(--space-2xs); }
-.post__body pre code { background: none; padding: 0; }
+/* 代码：等宽字体 + 独立底色 + 描边，与正文明确分层 */
+.post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.9375em; }
+.post__body :not(pre) > code {
+  padding: 0.14em 0.4em;
+  background: var(--color-code-chip);
+  color: var(--color-code-ink);
+  border-radius: 0;
+  overflow-wrap: break-word;
+}
+.post__body pre {
+  margin-block: var(--space-lg) var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-code-bg);
+  border: var(--rule-hair) solid var(--color-code-rule);
+  border-radius: 0;
+  color: var(--color-code-ink);
+  line-height: 1.7;
+  tab-size: 2;
+  overflow-x: auto;
+}
+.post__body pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
 .post__body blockquote { margin-inline: 0; padding-left: var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink-2); }
 .post__body ul, .post__body ol { padding-left: var(--space-xl); margin-bottom: var(--space-lg); }
 /* 表格：发丝线网格，表头以双线收口，无底色无卡片 */
