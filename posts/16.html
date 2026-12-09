@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 安装包格式、二进制文件后缀与各发行版安装命令速查 | 墨迹</title>
+  <meta name="description" content="把包格式后缀、ELF 二进制文件体系与安装命令放在一张表里。.deb/.rpm/.pkg.tar.zst/.apk 等格式对应哪套包管理器，Linux 可执行文件为何没有后缀，拿到一个文件该敲哪条命令，以及六个高频误区。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linux 安装包格式、二进制文件后缀与各发行版安装命令速查">
+  <meta property="og:description" content="把包格式后缀、ELF 二进制文件体系与安装命令放在一张表里。.deb/.rpm/.pkg.tar.zst/.apk 等格式对应哪套包管理器，Linux 可执行文件为何没有后缀，拿到一个文件该敲哪条命令，以及六个高频误区。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/16.html">
+  <meta property="article:published_time" content="2026-12-09">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/16.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <header class="masthead">
+    <div class="container masthead__inner">
+      <a class="masthead__brand" href="../index.html" aria-label="墨迹，返回首页">墨迹</a>
+      <span class="masthead__edition">第 21 期，2026-12-09</span>
+      <nav class="masthead__nav" aria-label="主导航">
+        <a href="../index.html">文章归档</a>
+        <a href="../index.html#about">关于</a>
+        <button id="themeToggle" type="button" aria-pressed="true">浅色</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <h1 id="postTitle" class="post__title">Linux 安装包格式、二进制文件后缀与各发行版安装命令速查</h1>
+        <div class="post__meta">
+          <span id="postCategory">技术</span>
+          <time id="postDate" datetime="2026-12-09">2026-12-09</time>
+        </div>
+        <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">包管理</span><span class="post__tag">apt</span><span class="post__tag">dnf</span><span class="post__tag">pacman</span><span class="post__tag">ELF</span><span class="post__tag">二进制</span><span class="post__tag">速查</span></div>
+      </header>
+      <div id="postContent" class="post__body"><figure>
+  <img src="https://images.pexels.com/photos/1193743/pexels-photo-1193743.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="错落有致的二进制代码与终端字符" />
+  <figcaption>二进制与字符的秩序 · 图源 Pexels（免费授权）</figcaption>
+</figure>
+<p>Linux 有几件事和 Windows 不太一样，其中最容易让新用户困惑的有三件：<strong>安装包有好几种格式</strong>、<strong>可执行文件通常没有后缀</strong>、<strong>装软件要按发行版选命令</strong>。你在 Ubuntu 上拿到一个 <code>.rpm</code>，或者在 Debian 上看到 <code>.apk</code>，都属于「东西没错，但命令选错了」的典型场景。</p>
+<p>这篇把三件事讲清楚：包格式后缀与包管理器对照表、Linux 原生二进制文件的后缀体系、以及各发行版的安装命令速查。最后给一张「你手上的文件是什么格式 → 该敲哪条命令」的决策表，以及几个高频误区。</p>
+
+<h2>一、安装包格式</h2>
+<p>Linux 没有统一的安装包格式，目前事实标准是三分天下：<strong>.deb</strong>（Debian 系）、<strong>.rpm</strong>（RHEL 系）、<strong>.pkg.tar.zst</strong>（Arch 系）。其余是各自分支的变体。</p>
+<table>
+<thead><tr><th>后缀</th><th>发行版家族</th><th>包管理器</th><th>本地安装命令</th></tr></thead>
+<tbody>
+<tr><td><code>.deb</code></td><td>Debian、Ubuntu、Linux Mint、Deepin、Pop!_OS、Kali</td><td>dpkg / apt</td><td><code>sudo apt install ./x.deb</code></td></tr>
+<tr><td><code>.rpm</code></td><td>RHEL、CentOS Stream、Fedora、Rocky、AlmaLinux、Oracle Linux、openSUSE、SLES</td><td>rpm / dnf / yum / zypper</td><td><code>sudo dnf install ./x.rpm</code></td></tr>
+<tr><td><code>.pkg.tar.zst</code></td><td>Arch、Manjaro、EndeavourOS、CachyOS、Garuda</td><td>pacman</td><td><code>sudo pacman -U ./x.pkg.tar.zst</code></td></tr>
+<tr><td><code>.pkg.tar.xz</code></td><td>Arch 系旧格式（已基本被 zstd 取代）</td><td>pacman</td><td>同上</td></tr>
+<tr><td><code>.apk</code></td><td>Alpine Linux</td><td>apk</td><td><code>apk add --allow-untrusted ./x.apk</code></td></tr>
+<tr><td><code>.xbps</code></td><td>Void Linux</td><td>xbps-install</td><td><code>sudo xbps-install ./x.xbps</code></td></tr>
+<tr><td><code>.txz</code></td><td>Slackware</td><td>slackpkg / installpkg</td><td><code>sudo installpkg ./x.txz</code></td></tr>
+<tr><td><code>.tbz2</code> / <code>.txz</code></td><td>gentoo 二进制包</td><td>Portage</td><td><code>emerge --binpkg</code> 变体</td></tr>
+<tr><td><code>.ipk</code></td><td>OpenEmbedded / Yocto（嵌入式）</td><td>opkg</td><td><code>opkg install ./x.ipk</code></td></tr>
+<tr><td><code>.pet</code></td><td>Puppy Linux 及其衍生</td><td>Puppy 包管理器</td><td><code>pkg2pet</code></td></tr>
+<tr><td><code>.eopkg</code></td><td>Solus</td><td>eopkg</td><td><code>sudo eopkg install ./x.eopkg</code></td></tr>
+<tr><td><code>.nix</code> / <code>.nar</code></td><td>NixOS / Nix 生态</td><td>nix-env、nix profile</td><td><code>nix profile install ./x.nar</code></td></tr>
+<tr><td><code>.rpm-ostree</code></td><td>Fedora Silverblue / Kinoite</td><td>rpm-ostree</td><td>事务式系统更新</td></tr>
+<tr><td><code>.snap</code></td><td>Canonical 通用（Ubuntu / Debian 系）</td><td>snapd</td><td><code>sudo snap install ./x.snap --dangerous</code></td></tr>
+<tr><td><code>.flatpak</code></td><td>跨发行版通用</td><td>flatpak</td><td><code>flatpak install --from-local ./x.flatpak</code></td></tr>
+<tr><td><code>.AppImage</code></td><td>跨发行版通用（无需安装）</td><td>无</td><td><code>chmod +x x.AppImage &amp;&amp; ./x.AppImage</code></td></tr>
+<tr><td><code>.pkg</code> / <code>.mpkg</code></td><td>FreeBSD（<strong>非 Linux</strong>，常被混淆）</td><td>pkg</td><td><code>pkg install ./x.pkg</code></td></tr>
+<tr><td><code>.apk</code></td><td>同时也是 <strong>Android</strong> 的包格式</td><td>—</td><td>需区分来源</td></tr>
+</tbody>
+</table>
+<p>三种主流包在压缩方式上的差异，是它们体积不同的根源：</p>
+<table>
+<thead><tr><th>格式</th><th>容器结构</th><th>数据段压缩</th></tr></thead>
+<tbody>
+<tr><td><code>.deb</code></td><td>ar 归档</td><td><code>debian-binary</code> + <code>control.tar.xz</code> + <code>data.tar.xz</code></td></tr>
+<tr><td><code>.rpm</code></td><td>lead + cpio</td><td>cpio 段（gz 或 xz）+ 签名段</td></tr>
+<tr><td><code>.pkg.tar.zst</code></td><td>tar + zstd</td><td><code>.PKGINFO</code> + <code>.INSTALL</code> + payload</td></tr>
+</tbody>
+</table>
+<p>压缩率排序上，<code>.pkg.tar.zst</code>（zstd）通常优于 <code>.deb</code>（xz），<code>.rpm</code>（cpio.gz）最弱——这也是 Arch 软件包普遍比 Debian 系小的原因之一。</p>
+
+<h2>二、Linux 原生二进制文件</h2>
+<p>先纠正一个常见误解：<strong>Linux 的原生可执行文件通常没有后缀</strong>。<code>/bin/bash</code>、<code>/usr/bin/gcc</code>、<code>/usr/bin/python3</code> 都是无扩展名的 ELF 文件。带后缀的 <code>.so</code> / <code>.a</code> / <code>.ko</code> 只是它的衍生物种。</p>
+<table>
+<thead><tr><th>后缀</th><th>类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><em>（无后缀）</em></td><td>ELF 可执行文件</td><td>Linux 的主力格式，魔数 <code>7F 45 4C 46</code>，几乎所有系统命令都是它</td></tr>
+<tr><td><code>.elf</code></td><td>ELF 可执行（调试版）</td><td>编译加 <code>-g</code> 或用 lld 直接产出，常用于内核与固件</td></tr>
+<tr><td><code>.so</code></td><td>Shared Object</td><td>动态链接库，<code>libc.so.6</code>、<code>libstdc++.so.6</code></td></tr>
+<tr><td><code>.so.N</code></td><td>带版本号的库</td><td>soname 版本化，<code>libc.so.6</code> 即 <code>libc.so</code> 的第 6 版</td></tr>
+<tr><td><code>.a</code></td><td>Static Library</td><td>静态库（ar 归档），链接时整段拷入可执行文件</td></tr>
+<tr><td><code>.la</code></td><td>Libtool Archive</td><td>过渡库，含真实库位置，供 libtool 使用</td></tr>
+<tr><td><code>.o</code></td><td>Object File</td><td>目标文件，单个编译单元的中间产物</td></tr>
+<tr><td><code>.ko</code></td><td>Kernel Object</td><td>内核模块，<code>insmod</code> / <code>modprobe</code> 加载</td></tr>
+<tr><td><code>.ko.gz</code> / <code>.ko.xz</code></td><td>压缩内核模块</td><td>发行版发布时压缩的 <code>.ko</code></td></tr>
+<tr><td><code>.a.out</code></td><td>a.out</td><td>GNU ld 的默认输出名，<code>gcc hello.c</code> 不加 <code>-o</code> 就叫这个</td></tr>
+<tr><td><code>.out</code></td><td>通用输出名</td><td>手写 Makefile 的常见约定</td></tr>
+<tr><td><code>.bin</code></td><td>Raw Binary</td><td>裸二进制：固件、bootloader、内核 image、EEPROM 镜像</td></tr>
+<tr><td><code>.vmlinuz</code></td><td>内核</td><td>压缩后的 Linux 内核本体</td></tr>
+<tr><td><code>.initrd</code> / <code>.initramfs</code></td><td>初始内存盘</td><td>早期启动用的临时根文件系统</td></tr>
+<tr><td><code>.efi</code></td><td>UEFI 可执行</td><td>UEFI 固件镜像，如 <code>shimx64.efi</code>、<code>grubx64.efi</code></td></tr>
+<tr><td><code>.wasm</code></td><td>WebAssembly</td><td>浏览器与 WASM 运行时里的字节码</td></tr>
+<tr><td><code>.dex</code></td><td>Dalvik Executable</td><td>Android 字节码</td></tr>
+<tr><td><code>.dll</code></td><td>Dynamic Link Library</td><td><strong>Windows</strong> 库，Linux 上仅在 Wine 中出现</td></tr>
+<tr><td><code>.exe</code></td><td>Executable</td><td><strong>Windows</strong> 可执行，Linux 上偶尔用于 Go 交叉编译产物</td></tr>
+<tr><td><code>.dylib</code></td><td>Dynamic Library</td><td><strong>macOS</strong> 库</td></tr>
+</tbody>
+</table>
+<p>ELF 文件在磁盘上与运行时内存中的布局并不相同。磁盘上是按文件偏移排布的段，运行时则映射到虚拟地址空间，两端还会多出堆、共享库与栈：</p>
+<pre><code>磁盘上的段：  [ELF 头][程序头表][.text][.rodata][.data][.bss]
+运行时内存：  [程序头][.text][.rodata][.data][.bss][heap][.so][stack]
+                  ← 低地址                                    高地址 →</code></pre>
+<ul>
+<li><strong>ELF 头</strong>：架构类型、入口地址、段表偏移；前四字节固定为 <code>7F 45 4C 46</code></li>
+<li><strong>.text</strong>：机器码；<strong>.rodata</strong>：字符串常量等只读数据</li>
+<li><strong>.data</strong>：已初始化的全局变量；<strong>.bss</strong>：未初始化变量，只占内存不占文件体积</li>
+<li><strong>heap</strong> 与 <strong>stack</strong>：运行时由内核分配，前者由 malloc 向上长，后者由调用栈向下长</li>
+</ul>
+<h2>三、跨平台可执行格式对照</h2>
+<table>
+<thead><tr><th>格式</th><th>平台</th><th>典型后缀</th><th>识别方式</th></tr></thead>
+<tbody>
+<tr><td>ELF</td><td>Linux、BSD、Solaris、Haiku</td><td>无后缀 / <code>.elf</code></td><td><code>file</code> 报 "ELF 64-bit LSB"</td></tr>
+<tr><td>PE/COFF</td><td>Windows</td><td><code>.exe</code> <code>.dll</code> <code>.sys</code> <code>.msi</code></td><td>"PE32+ executable"</td></tr>
+<tr><td>Mach-O</td><td>macOS、iOS</td><td>无后缀 / <code>.dylib</code></td><td>"Mach-O 64-bit"</td></tr>
+<tr><td>Java class</td><td>JVM</td><td><code>.class</code> <code>.jar</code></td><td><code>CAFEBABE</code> 魔数</td></tr>
+<tr><td>MS-DOS</td><td>DOS</td><td><code>.com</code> <code>.exe</code></td><td><code>MZ</code> 魔数</td></tr>
+<tr><td>WebAssembly</td><td>浏览器</td><td><code>.wasm</code></td><td><code>\0asm</code> 魔数</td></tr>
+</tbody>
+</table>
+<p><strong>别靠后缀猜，用这三个命令</strong>：</p>
+<pre><code>file ./unknown_file        # 最通用，一行给出格式、架构、是否 stripped
+readelf -h ./unknown_file  # 看 ELF 头部细节
+ldd ./unknown_file         # 看动态链接了哪些 .so</code></pre>
+<p><code>file</code> 的典型输出：</p>
+<pre><code>./app: ELF 64-bit LSB pie executable, x86-64, dynamically linked,
+       interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped</code></pre>
+
+<h2>四、决策表：你手上的文件该敲哪条命令</h2>
+<table>
+<thead><tr><th>文件格式</th><th>命令</th></tr></thead>
+<tbody>
+<tr><td><code>.deb</code> 包</td><td><code>sudo apt install ./x.deb</code></td></tr>
+<tr><td><code>.rpm</code> 包</td><td><code>sudo dnf install ./x.rpm</code></td></tr>
+<tr><td><code>.pkg.tar.zst</code> 包</td><td><code>sudo pacman -U ./x.pkg.tar.zst</code></td></tr>
+<tr><td><code>.apk</code> 包</td><td><code>apk add ./x.apk</code></td></tr>
+<tr><td>通用格式包</td><td><code>chmod +x</code> / <code>flatpak install</code> / <code>snap install</code></td></tr>
+<tr><td>源码压缩包</td><td><code>./configure &amp;&amp; make &amp;&amp; sudo make install</code></td></tr>
+<tr><td>无后缀可执行</td><td><code>chmod +x x &amp;&amp; ./x</code></td></tr>
+</tbody>
+</table>
+
+<h2>五、各发行版安装命令</h2>
+<h3>Debian / Ubuntu 系（.deb）</h3>
+<pre><code>sudo apt update                      # 更新索引
+sudo apt install 软件包名             # 从仓库装（推荐）
+sudo apt install ./file.deb           # 装本地 deb，自动解依赖
+sudo apt install -f ./file.deb        # 修复依赖
+sudo dpkg -i file.deb                # 底层安装，不解依赖
+sudo dpkg -l | grep package          # 查看是否已装
+sudo dpkg -L package                 # 列出包内文件
+sudo apt remove 软件包名
+sudo apt purge 软件包名               # 连配置一起删</code></pre>
+<h3>RHEL / Fedora / openSUSE 系（.rpm）</h3>
+<pre><code>sudo dnf install 软件包名             # Fedora / RHEL 8+ / Rocky
+sudo dnf install ./file.rpm          # 装本地 rpm
+sudo rpm -ivh file.rpm              # 底层安装
+sudo rpm -Uvh file.rpm              # 升级
+sudo rpm -q 软件包名                 # 查询
+sudo rpm -ql 软件包名                # 列文件
+sudo dnf remove 软件包名</code></pre>
+<p>openSUSE / SLES 用 <code>zypper</code>：<code>sudo zypper install ./file.rpm</code>（源用 <code>zypper in</code>）；老 RHEL 用 <code>yum</code>。</p>
+<h3>Arch / Manjaro 系（.pkg.tar.zst）</h3>
+<pre><code>sudo pacman -S 软件包名              # 从仓库装
+sudo pacman -U ./file.pkg.tar.zst    # 装本地包
+sudo pacman -R 软件包名              # 卸载
+sudo pacman -Ss 关键词               # 搜索
+sudo pacman -Qii 软件包名            # 查详细信息
+sudo pacman -U ./旧包.pkg.tar.zst     # 降级（需 -U 而非 -S）</code></pre>
+<h3>Alpine（.apk）</h3>
+<pre><code>apk add 软件包名
+apk add --allow-untrusted ./file.apk  # 本地包需此参数
+apk del 软件包名
+apk info</code></pre>
+<h3>Void Linux（.xbps）</h3>
+<pre><code>sudo xbps-install 软件包名
+sudo xbps-install ./file.xbps
+sudo xbps-remove 软件包名</code></pre>
+<h3>Slackware（.txz）</h3>
+<pre><code>sudo installpkg file.txz
+sudo slackpkg install 软件包名
+sudo removepkg 软件包名</code></pre>
+<h3>Gentoo（源码 + 二进制包）</h3>
+<pre><code>sudo emerge --ask 软件包名            # 从源码编译安装
+sudo emerge --ask --oneshot 软件包名  # 只装不记入 world
+sudo emerge --sync                  # 同步 portage 树
+sudo emerge --depclean                # 清理孤立依赖</code></pre>
+<h3>Solus（.eopkg）</h3>
+<pre><code>sudo eopkg install 软件包名
+sudo eopkg install ./file.eopkg
+sudo eopkg remove 软件包名</code></pre>
+<h3>NixOS / Nix</h3>
+<pre><code>nix-env -iA nixpkgs.软件包名          # 老式，全局
+nix profile install nixpkgs#软件包名   # 官方推荐，per-user
+nix run nixpkgs#软件包名               # 临时运行，不安装
+nix-shell -p 软件包名                  # 进入带依赖的环境</code></pre>
+<h3>FreeBSD（.pkg，注意不是 Linux）</h3>
+<pre><code>sudo pkg install 软件包名
+sudo pkg install ./file.pkg
+sudo pkg remove 软件包名</code></pre>
+<h3>嵌入式 / 路由器（.ipk，OpenWrt / LEDE）</h3>
+<pre><code>opkg install ./file.ipk
+opkg update &amp;&amp; opkg upgrade
+opkg remove 软件包名</code></pre>
+<h3>Android（.apk，注意与 Alpine 同后缀）</h3>
+<pre><code>adb install app.apk</code></pre>
+<h2>六、跨发行版通用格式</h2>
+<pre><code># Flatpak
+flatpak install flathub org.gimp.GIMP      # 从仓库
+flatpak install --from-local ./file.flatpak
+flatpak run org.gimp.GIMP
+
+# Snap
+sudo snap install 软件名                  # 官方商店
+sudo snap install ./file.snap --dangerous  # 本地包需 --dangerous
+snap list
+
+# AppImage（无需安装）
+chmod +x app.AppImage
+./app.AppImage
+# 集成到应用菜单
+sudo mv app.AppImage /opt/ &amp;&amp; ln -s /opt/app.AppImage /usr/local/bin/app
+
+# 容器（彻底规避依赖问题）
+docker run -it --rm ubuntu:24.04 bash
+podman run -it --rm fedora:latest bash</code></pre>
+<h2>七、源码与无后缀可执行文件</h2>
+<pre><code># 源码包（三步走）
+tar -xf file.tar.gz &amp;&amp; cd file
+./configure          # 生成 Makefile，需 gcc make
+make -j$(nproc)
+sudo make install
+
+# CMake 项目
+cmake -B build &amp;&amp; cmake --build build
+sudo cmake --install build
+
+# Python / Node / Rust / Go
+pipx install 包名      # Python 隔离安装，推荐
+pip install --user 包名
+npm install -g 包名
+cargo install 包名
+go install 包名@latest
+
+# 无后缀 ELF 可执行文件
+chmod +x ./app &amp;&amp; ./app</code></pre>
+
+<h2>八、六个高频误区</h2>
+<ol>
+<li><strong><code>apt install</code> 与 <code>apt-get install</code> 的区别</strong>：<code>apt</code> 有进度条、彩色输出和确认提示，<strong>不适合写进脚本</strong>；脚本里用 <code>apt-get</code>。另外 <code>apt</code> 会警告自己有不稳定接口（1.0 及以上）。</li>
+<li><strong>不要用 <code>dpkg -i</code> 装带依赖的包</strong>。它只解包不管依赖，装完软件常常起不来。正确做法是 <code>sudo apt install ./file.deb</code>。</li>
+<li><strong>RPM 系同理</strong>，<code>rpm -ivh</code> 不解依赖，会报依赖缺失；用 <code>dnf install ./file.rpm</code> 让它自动从仓库补齐。</li>
+<li><strong><code>pacman -U</code> 和 <code>-S</code> 别混</strong>：<code>-S</code> 从仓库取最新，<code>-U</code> 是本地文件。降级必须用 <code>-U</code> 指定旧包路径。</li>
+<li><strong>Alpine 的 <code>.apk</code> 和 Android 的 <code>.apk</code> 是两回事</strong>，安装方式完全不同。</li>
+<li><strong>snap 安装本地包必须加 <code>--dangerous</code></strong>，否则会因未经签名而拒绝。</li>
+</ol>
+<p>另外两个值得单独记住的：</p>
+<ul>
+<li><strong>别用 <code>make install</code> 覆盖发行版管理的文件</strong>。源码安装前先查有没有官方包：<code>apt list --installed | grep 软件名</code>。若已有，更新它而不是重装。</li>
+<li><strong>flatpak / snap 隔离了宿主环境</strong>，好处是依赖不冲突，代价是体积大、访问宿主文件需要额外授权（flatpak 用 <code>--filesystem=host</code> 或 portal）。</li>
+</ul>
+</div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <footer class="colophon">
+    <div class="container colophon__inner">
+      <div>
+        <p class="colophon__statement">用文字丈量世界</p>
+        <p class="colophon__meta">墨迹，<span id="year"></span>。第 21 期。</p>
+      </div>
+      <div class="colophon__links">
+        <a href="../index.html">文章归档</a>
+        <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="container"><p id="notice" class="visually-hidden" role="status"></p></div>
+  </footer>
+
+  <script type="application/json" id="post-data">{"id":16,"title":"Linux 安装包格式、二进制文件后缀与各发行版安装命令速查","excerpt":"把包格式后缀、ELF 二进制文件体系与安装命令放在一张表里。.deb/.rpm/.pkg.tar.zst/.apk 等格式对应哪套包管理器，Linux 可执行文件为何没有后缀，拿到一个文件该敲哪条命令，以及六个高频误区。","date":"2026-12-09","category":"技术","tags":["Linux","包管理","apt","dnf","pacman","ELF","二进制","速查"],"content":"\u003cfigure>\n  \u003cimg src=\"https://images.pexels.com/photos/1193743/pexels-photo-1193743.jpeg?auto=compress&cs=tinysrgb&w=1280\" alt=\"错落有致的二进制代码与终端字符\">\n  \u003cfigcaption>二进制与字符的秩序 · 图源 Pexels（免费授权）\u003c/figcaption>\n\u003c/figure>\n\u003cp>Linux 有几件事和 Windows 不太一样，其中最容易让新用户困惑的有三件：\u003cstrong>安装包有好几种格式\u003c/strong>、\u003cstrong>可执行文件通常没有后缀\u003c/strong>、\u003cstrong>装软件要按发行版选命令\u003c/strong>。你在 Ubuntu 上拿到一个 \u003ccode>.rpm\u003c/code>，或者在 Debian 上看到 \u003ccode>.apk\u003c/code>，都属于「东西没错，但命令选错了」的典型场景。\u003c/p>\n\u003cp>这篇把三件事讲清楚：包格式后缀与包管理器对照表、Linux 原生二进制文件的后缀体系、以及各发行版的安装命令速查。最后给一张「你手上的文件是什么格式 → 该敲哪条命令」的决策表，以及几个高频误区。\u003c/p>\n\n\u003ch2>一、安装包格式\u003c/h2>\n\u003cp>Linux 没有统一的安装包格式，目前事实标准是三分天下：\u003cstrong>.deb\u003c/strong>（Debian 系）、\u003cstrong>.rpm\u003c/strong>（RHEL 系）、\u003cstrong>.pkg.tar.zst\u003c/strong>（Arch 系）。其余是各自分支的变体。\u003c/p>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>后缀\u003c/th>\u003cth>发行版家族\u003c/th>\u003cth>包管理器\u003c/th>\u003cth>本地安装命令\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>.deb\u003c/code>\u003c/td>\u003ctd>Debian、Ubuntu、Linux Mint、Deepin、Pop!_OS、Kali\u003c/td>\u003ctd>dpkg / apt\u003c/td>\u003ctd>\u003ccode>sudo apt install ./x.deb\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.rpm\u003c/code>\u003c/td>\u003ctd>RHEL、CentOS Stream、Fedora、Rocky、AlmaLinux、Oracle Linux、openSUSE、SLES\u003c/td>\u003ctd>rpm / dnf / yum / zypper\u003c/td>\u003ctd>\u003ccode>sudo dnf install ./x.rpm\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pkg.tar.zst\u003c/code>\u003c/td>\u003ctd>Arch、Manjaro、EndeavourOS、CachyOS、Garuda\u003c/td>\u003ctd>pacman\u003c/td>\u003ctd>\u003ccode>sudo pacman -U ./x.pkg.tar.zst\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pkg.tar.xz\u003c/code>\u003c/td>\u003ctd>Arch 系旧格式（已基本被 zstd 取代）\u003c/td>\u003ctd>pacman\u003c/td>\u003ctd>同上\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.apk\u003c/code>\u003c/td>\u003ctd>Alpine Linux\u003c/td>\u003ctd>apk\u003c/td>\u003ctd>\u003ccode>apk add --allow-untrusted ./x.apk\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.xbps\u003c/code>\u003c/td>\u003ctd>Void Linux\u003c/td>\u003ctd>xbps-install\u003c/td>\u003ctd>\u003ccode>sudo xbps-install ./x.xbps\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.txz\u003c/code>\u003c/td>\u003ctd>Slackware\u003c/td>\u003ctd>slackpkg / installpkg\u003c/td>\u003ctd>\u003ccode>sudo installpkg ./x.txz\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.tbz2\u003c/code> / \u003ccode>.txz\u003c/code>\u003c/td>\u003ctd>gentoo 二进制包\u003c/td>\u003ctd>Portage\u003c/td>\u003ctd>\u003ccode>emerge --binpkg\u003c/code> 变体\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.ipk\u003c/code>\u003c/td>\u003ctd>OpenEmbedded / Yocto（嵌入式）\u003c/td>\u003ctd>opkg\u003c/td>\u003ctd>\u003ccode>opkg install ./x.ipk\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pet\u003c/code>\u003c/td>\u003ctd>Puppy Linux 及其衍生\u003c/td>\u003ctd>Puppy 包管理器\u003c/td>\u003ctd>\u003ccode>pkg2pet\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.eopkg\u003c/code>\u003c/td>\u003ctd>Solus\u003c/td>\u003ctd>eopkg\u003c/td>\u003ctd>\u003ccode>sudo eopkg install ./x.eopkg\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.nix\u003c/code> / \u003ccode>.nar\u003c/code>\u003c/td>\u003ctd>NixOS / Nix 生态\u003c/td>\u003ctd>nix-env、nix profile\u003c/td>\u003ctd>\u003ccode>nix profile install ./x.nar\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.rpm-ostree\u003c/code>\u003c/td>\u003ctd>Fedora Silverblue / Kinoite\u003c/td>\u003ctd>rpm-ostree\u003c/td>\u003ctd>事务式系统更新\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.snap\u003c/code>\u003c/td>\u003ctd>Canonical 通用（Ubuntu / Debian 系）\u003c/td>\u003ctd>snapd\u003c/td>\u003ctd>\u003ccode>sudo snap install ./x.snap --dangerous\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.flatpak\u003c/code>\u003c/td>\u003ctd>跨发行版通用\u003c/td>\u003ctd>flatpak\u003c/td>\u003ctd>\u003ccode>flatpak install --from-local ./x.flatpak\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.AppImage\u003c/code>\u003c/td>\u003ctd>跨发行版通用（无需安装）\u003c/td>\u003ctd>无\u003c/td>\u003ctd>\u003ccode>chmod +x x.AppImage &amp;&amp; ./x.AppImage\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pkg\u003c/code> / \u003ccode>.mpkg\u003c/code>\u003c/td>\u003ctd>FreeBSD（\u003cstrong>非 Linux\u003c/strong>，常被混淆）\u003c/td>\u003ctd>pkg\u003c/td>\u003ctd>\u003ccode>pkg install ./x.pkg\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.apk\u003c/code>\u003c/td>\u003ctd>同时也是 \u003cstrong>Android\u003c/strong> 的包格式\u003c/td>\u003ctd>—\u003c/td>\u003ctd>需区分来源\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>三种主流包在压缩方式上的差异，是它们体积不同的根源：\u003c/p>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>格式\u003c/th>\u003cth>容器结构\u003c/th>\u003cth>数据段压缩\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>.deb\u003c/code>\u003c/td>\u003ctd>ar 归档\u003c/td>\u003ctd>\u003ccode>debian-binary\u003c/code> + \u003ccode>control.tar.xz\u003c/code> + \u003ccode>data.tar.xz\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.rpm\u003c/code>\u003c/td>\u003ctd>lead + cpio\u003c/td>\u003ctd>cpio 段（gz 或 xz）+ 签名段\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pkg.tar.zst\u003c/code>\u003c/td>\u003ctd>tar + zstd\u003c/td>\u003ctd>\u003ccode>.PKGINFO\u003c/code> + \u003ccode>.INSTALL\u003c/code> + payload\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>压缩率排序上，\u003ccode>.pkg.tar.zst\u003c/code>（zstd）通常优于 \u003ccode>.deb\u003c/code>（xz），\u003ccode>.rpm\u003c/code>（cpio.gz）最弱——这也是 Arch 软件包普遍比 Debian 系小的原因之一。\u003c/p>\n\n\u003ch2>二、Linux 原生二进制文件\u003c/h2>\n\u003cp>先纠正一个常见误解：\u003cstrong>Linux 的原生可执行文件通常没有后缀\u003c/strong>。\u003ccode>/bin/bash\u003c/code>、\u003ccode>/usr/bin/gcc\u003c/code>、\u003ccode>/usr/bin/python3\u003c/code> 都是无扩展名的 ELF 文件。带后缀的 \u003ccode>.so\u003c/code> / \u003ccode>.a\u003c/code> / \u003ccode>.ko\u003c/code> 只是它的衍生物种。\u003c/p>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>后缀\u003c/th>\u003cth>类型\u003c/th>\u003cth>说明\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003cem>（无后缀）\u003c/em>\u003c/td>\u003ctd>ELF 可执行文件\u003c/td>\u003ctd>Linux 的主力格式，魔数 \u003ccode>7F 45 4C 46\u003c/code>，几乎所有系统命令都是它\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.elf\u003c/code>\u003c/td>\u003ctd>ELF 可执行（调试版）\u003c/td>\u003ctd>编译加 \u003ccode>-g\u003c/code> 或用 lld 直接产出，常用于内核与固件\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.so\u003c/code>\u003c/td>\u003ctd>Shared Object\u003c/td>\u003ctd>动态链接库，\u003ccode>libc.so.6\u003c/code>、\u003ccode>libstdc++.so.6\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.so.N\u003c/code>\u003c/td>\u003ctd>带版本号的库\u003c/td>\u003ctd>soname 版本化，\u003ccode>libc.so.6\u003c/code> 即 \u003ccode>libc.so\u003c/code> 的第 6 版\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.a\u003c/code>\u003c/td>\u003ctd>Static Library\u003c/td>\u003ctd>静态库（ar 归档），链接时整段拷入可执行文件\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.la\u003c/code>\u003c/td>\u003ctd>Libtool Archive\u003c/td>\u003ctd>过渡库，含真实库位置，供 libtool 使用\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.o\u003c/code>\u003c/td>\u003ctd>Object File\u003c/td>\u003ctd>目标文件，单个编译单元的中间产物\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.ko\u003c/code>\u003c/td>\u003ctd>Kernel Object\u003c/td>\u003ctd>内核模块，\u003ccode>insmod\u003c/code> / \u003ccode>modprobe\u003c/code> 加载\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.ko.gz\u003c/code> / \u003ccode>.ko.xz\u003c/code>\u003c/td>\u003ctd>压缩内核模块\u003c/td>\u003ctd>发行版发布时压缩的 \u003ccode>.ko\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.a.out\u003c/code>\u003c/td>\u003ctd>a.out\u003c/td>\u003ctd>GNU ld 的默认输出名，\u003ccode>gcc hello.c\u003c/code> 不加 \u003ccode>-o\u003c/code> 就叫这个\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.out\u003c/code>\u003c/td>\u003ctd>通用输出名\u003c/td>\u003ctd>手写 Makefile 的常见约定\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.bin\u003c/code>\u003c/td>\u003ctd>Raw Binary\u003c/td>\u003ctd>裸二进制：固件、bootloader、内核 image、EEPROM 镜像\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.vmlinuz\u003c/code>\u003c/td>\u003ctd>内核\u003c/td>\u003ctd>压缩后的 Linux 内核本体\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.initrd\u003c/code> / \u003ccode>.initramfs\u003c/code>\u003c/td>\u003ctd>初始内存盘\u003c/td>\u003ctd>早期启动用的临时根文件系统\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.efi\u003c/code>\u003c/td>\u003ctd>UEFI 可执行\u003c/td>\u003ctd>UEFI 固件镜像，如 \u003ccode>shimx64.efi\u003c/code>、\u003ccode>grubx64.efi\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.wasm\u003c/code>\u003c/td>\u003ctd>WebAssembly\u003c/td>\u003ctd>浏览器与 WASM 运行时里的字节码\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.dex\u003c/code>\u003c/td>\u003ctd>Dalvik Executable\u003c/td>\u003ctd>Android 字节码\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.dll\u003c/code>\u003c/td>\u003ctd>Dynamic Link Library\u003c/td>\u003ctd>\u003cstrong>Windows\u003c/strong> 库，Linux 上仅在 Wine 中出现\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.exe\u003c/code>\u003c/td>\u003ctd>Executable\u003c/td>\u003ctd>\u003cstrong>Windows\u003c/strong> 可执行，Linux 上偶尔用于 Go 交叉编译产物\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.dylib\u003c/code>\u003c/td>\u003ctd>Dynamic Library\u003c/td>\u003ctd>\u003cstrong>macOS\u003c/strong> 库\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>ELF 文件在磁盘上与运行时内存中的布局并不相同。磁盘上是按文件偏移排布的段，运行时则映射到虚拟地址空间，两端还会多出堆、共享库与栈：\u003c/p>\n\u003cpre>\u003ccode>磁盘上的段：  [ELF 头][程序头表][.text][.rodata][.data][.bss]\n运行时内存：  [程序头][.text][.rodata][.data][.bss][heap][.so][stack]\n                  ← 低地址                                    高地址 →\u003c/code>\u003c/pre>\n\u003cul>\n\u003cli>\u003cstrong>ELF 头\u003c/strong>：架构类型、入口地址、段表偏移；前四字节固定为 \u003ccode>7F 45 4C 46\u003c/code>\u003c/li>\n\u003cli>\u003cstrong>.text\u003c/strong>：机器码；\u003cstrong>.rodata\u003c/strong>：字符串常量等只读数据\u003c/li>\n\u003cli>\u003cstrong>.data\u003c/strong>：已初始化的全局变量；\u003cstrong>.bss\u003c/strong>：未初始化变量，只占内存不占文件体积\u003c/li>\n\u003cli>\u003cstrong>heap\u003c/strong> 与 \u003cstrong>stack\u003c/strong>：运行时由内核分配，前者由 malloc 向上长，后者由调用栈向下长\u003c/li>\n\u003c/ul>\n\u003ch2>三、跨平台可执行格式对照\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>格式\u003c/th>\u003cth>平台\u003c/th>\u003cth>典型后缀\u003c/th>\u003cth>识别方式\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>ELF\u003c/td>\u003ctd>Linux、BSD、Solaris、Haiku\u003c/td>\u003ctd>无后缀 / \u003ccode>.elf\u003c/code>\u003c/td>\u003ctd>\u003ccode>file\u003c/code> 报 \"ELF 64-bit LSB\"\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>PE/COFF\u003c/td>\u003ctd>Windows\u003c/td>\u003ctd>\u003ccode>.exe\u003c/code> \u003ccode>.dll\u003c/code> \u003ccode>.sys\u003c/code> \u003ccode>.msi\u003c/code>\u003c/td>\u003ctd>\"PE32+ executable\"\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Mach-O\u003c/td>\u003ctd>macOS、iOS\u003c/td>\u003ctd>无后缀 / \u003ccode>.dylib\u003c/code>\u003c/td>\u003ctd>\"Mach-O 64-bit\"\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Java class\u003c/td>\u003ctd>JVM\u003c/td>\u003ctd>\u003ccode>.class\u003c/code> \u003ccode>.jar\u003c/code>\u003c/td>\u003ctd>\u003ccode>CAFEBABE\u003c/code> 魔数\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>MS-DOS\u003c/td>\u003ctd>DOS\u003c/td>\u003ctd>\u003ccode>.com\u003c/code> \u003ccode>.exe\u003c/code>\u003c/td>\u003ctd>\u003ccode>MZ\u003c/code> 魔数\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>WebAssembly\u003c/td>\u003ctd>浏览器\u003c/td>\u003ctd>\u003ccode>.wasm\u003c/code>\u003c/td>\u003ctd>\u003ccode>\\0asm\u003c/code> 魔数\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>别靠后缀猜，用这三个命令\u003c/strong>：\u003c/p>\n\u003cpre>\u003ccode>file ./unknown_file        # 最通用，一行给出格式、架构、是否 stripped\nreadelf -h ./unknown_file  # 看 ELF 头部细节\nldd ./unknown_file         # 看动态链接了哪些 .so\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>file\u003c/code> 的典型输出：\u003c/p>\n\u003cpre>\u003ccode>./app: ELF 64-bit LSB pie executable, x86-64, dynamically linked,\n       interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped\u003c/code>\u003c/pre>\n\n\u003ch2>四、决策表：你手上的文件该敲哪条命令\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>文件格式\u003c/th>\u003cth>命令\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>.deb\u003c/code> 包\u003c/td>\u003ctd>\u003ccode>sudo apt install ./x.deb\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.rpm\u003c/code> 包\u003c/td>\u003ctd>\u003ccode>sudo dnf install ./x.rpm\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.pkg.tar.zst\u003c/code> 包\u003c/td>\u003ctd>\u003ccode>sudo pacman -U ./x.pkg.tar.zst\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>.apk\u003c/code> 包\u003c/td>\u003ctd>\u003ccode>apk add ./x.apk\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>通用格式包\u003c/td>\u003ctd>\u003ccode>chmod +x\u003c/code> / \u003ccode>flatpak install\u003c/code> / \u003ccode>snap install\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>源码压缩包\u003c/td>\u003ctd>\u003ccode>./configure &amp;&amp; make &amp;&amp; sudo make install\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>无后缀可执行\u003c/td>\u003ctd>\u003ccode>chmod +x x &amp;&amp; ./x\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>五、各发行版安装命令\u003c/h2>\n\u003ch3>Debian / Ubuntu 系（.deb）\u003c/h3>\n\u003cpre>\u003ccode>sudo apt update                      # 更新索引\nsudo apt install 软件包名             # 从仓库装（推荐）\nsudo apt install ./file.deb           # 装本地 deb，自动解依赖\nsudo apt install -f ./file.deb        # 修复依赖\nsudo dpkg -i file.deb                # 底层安装，不解依赖\nsudo dpkg -l | grep package          # 查看是否已装\nsudo dpkg -L package                 # 列出包内文件\nsudo apt remove 软件包名\nsudo apt purge 软件包名               # 连配置一起删\u003c/code>\u003c/pre>\n\u003ch3>RHEL / Fedora / openSUSE 系（.rpm）\u003c/h3>\n\u003cpre>\u003ccode>sudo dnf install 软件包名             # Fedora / RHEL 8+ / Rocky\nsudo dnf install ./file.rpm          # 装本地 rpm\nsudo rpm -ivh file.rpm              # 底层安装\nsudo rpm -Uvh file.rpm              # 升级\nsudo rpm -q 软件包名                 # 查询\nsudo rpm -ql 软件包名                # 列文件\nsudo dnf remove 软件包名\u003c/code>\u003c/pre>\n\u003cp>openSUSE / SLES 用 \u003ccode>zypper\u003c/code>：\u003ccode>sudo zypper install ./file.rpm\u003c/code>（源用 \u003ccode>zypper in\u003c/code>）；老 RHEL 用 \u003ccode>yum\u003c/code>。\u003c/p>\n\u003ch3>Arch / Manjaro 系（.pkg.tar.zst）\u003c/h3>\n\u003cpre>\u003ccode>sudo pacman -S 软件包名              # 从仓库装\nsudo pacman -U ./file.pkg.tar.zst    # 装本地包\nsudo pacman -R 软件包名              # 卸载\nsudo pacman -Ss 关键词               # 搜索\nsudo pacman -Qii 软件包名            # 查详细信息\nsudo pacman -U ./旧包.pkg.tar.zst     # 降级（需 -U 而非 -S）\u003c/code>\u003c/pre>\n\u003ch3>Alpine（.apk）\u003c/h3>\n\u003cpre>\u003ccode>apk add 软件包名\napk add --allow-untrusted ./file.apk  # 本地包需此参数\napk del 软件包名\napk info\u003c/code>\u003c/pre>\n\u003ch3>Void Linux（.xbps）\u003c/h3>\n\u003cpre>\u003ccode>sudo xbps-install 软件包名\nsudo xbps-install ./file.xbps\nsudo xbps-remove 软件包名\u003c/code>\u003c/pre>\n\u003ch3>Slackware（.txz）\u003c/h3>\n\u003cpre>\u003ccode>sudo installpkg file.txz\nsudo slackpkg install 软件包名\nsudo removepkg 软件包名\u003c/code>\u003c/pre>\n\u003ch3>Gentoo（源码 + 二进制包）\u003c/h3>\n\u003cpre>\u003ccode>sudo emerge --ask 软件包名            # 从源码编译安装\nsudo emerge --ask --oneshot 软件包名  # 只装不记入 world\nsudo emerge --sync                  # 同步 portage 树\nsudo emerge --depclean                # 清理孤立依赖\u003c/code>\u003c/pre>\n\u003ch3>Solus（.eopkg）\u003c/h3>\n\u003cpre>\u003ccode>sudo eopkg install 软件包名\nsudo eopkg install ./file.eopkg\nsudo eopkg remove 软件包名\u003c/code>\u003c/pre>\n\u003ch3>NixOS / Nix\u003c/h3>\n\u003cpre>\u003ccode>nix-env -iA nixpkgs.软件包名          # 老式，全局\nnix profile install nixpkgs#软件包名   # 官方推荐，per-user\nnix run nixpkgs#软件包名               # 临时运行，不安装\nnix-shell -p 软件包名                  # 进入带依赖的环境\u003c/code>\u003c/pre>\n\u003ch3>FreeBSD（.pkg，注意不是 Linux）\u003c/h3>\n\u003cpre>\u003ccode>sudo pkg install 软件包名\nsudo pkg install ./file.pkg\nsudo pkg remove 软件包名\u003c/code>\u003c/pre>\n\u003ch3>嵌入式 / 路由器（.ipk，OpenWrt / LEDE）\u003c/h3>\n\u003cpre>\u003ccode>opkg install ./file.ipk\nopkg update &amp;&amp; opkg upgrade\nopkg remove 软件包名\u003c/code>\u003c/pre>\n\u003ch3>Android（.apk，注意与 Alpine 同后缀）\u003c/h3>\n\u003cpre>\u003ccode>adb install app.apk\u003c/code>\u003c/pre>\n\u003ch2>六、跨发行版通用格式\u003c/h2>\n\u003cpre>\u003ccode># Flatpak\nflatpak install flathub org.gimp.GIMP      # 从仓库\nflatpak install --from-local ./file.flatpak\nflatpak run org.gimp.GIMP\n\n# Snap\nsudo snap install 软件名                  # 官方商店\nsudo snap install ./file.snap --dangerous  # 本地包需 --dangerous\nsnap list\n\n# AppImage（无需安装）\nchmod +x app.AppImage\n./app.AppImage\n# 集成到应用菜单\nsudo mv app.AppImage /opt/ &amp;&amp; ln -s /opt/app.AppImage /usr/local/bin/app\n\n# 容器（彻底规避依赖问题）\ndocker run -it --rm ubuntu:24.04 bash\npodman run -it --rm fedora:latest bash\u003c/code>\u003c/pre>\n\u003ch2>七、源码与无后缀可执行文件\u003c/h2>\n\u003cpre>\u003ccode># 源码包（三步走）\ntar -xf file.tar.gz &amp;&amp; cd file\n./configure          # 生成 Makefile，需 gcc make\nmake -j$(nproc)\nsudo make install\n\n# CMake 项目\ncmake -B build &amp;&amp; cmake --build build\nsudo cmake --install build\n\n# Python / Node / Rust / Go\npipx install 包名      # Python 隔离安装，推荐\npip install --user 包名\nnpm install -g 包名\ncargo install 包名\ngo install 包名@latest\n\n# 无后缀 ELF 可执行文件\nchmod +x ./app &amp;&amp; ./app\u003c/code>\u003c/pre>\n\n\u003ch2>八、六个高频误区\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>\u003ccode>apt install\u003c/code> 与 \u003ccode>apt-get install\u003c/code> 的区别\u003c/strong>：\u003ccode>apt\u003c/code> 有进度条、彩色输出和确认提示，\u003cstrong>不适合写进脚本\u003c/strong>；脚本里用 \u003ccode>apt-get\u003c/code>。另外 \u003ccode>apt\u003c/code> 会警告自己有不稳定接口（1.0 及以上）。\u003c/li>\n\u003cli>\u003cstrong>不要用 \u003ccode>dpkg -i\u003c/code> 装带依赖的包\u003c/strong>。它只解包不管依赖，装完软件常常起不来。正确做法是 \u003ccode>sudo apt install ./file.deb\u003c/code>。\u003c/li>\n\u003cli>\u003cstrong>RPM 系同理\u003c/strong>，\u003ccode>rpm -ivh\u003c/code> 不解依赖，会报依赖缺失；用 \u003ccode>dnf install ./file.rpm\u003c/code> 让它自动从仓库补齐。\u003c/li>\n\u003cli>\u003cstrong>\u003ccode>pacman -U\u003c/code> 和 \u003ccode>-S\u003c/code> 别混\u003c/strong>：\u003ccode>-S\u003c/code> 从仓库取最新，\u003ccode>-U\u003c/code> 是本地文件。降级必须用 \u003ccode>-U\u003c/code> 指定旧包路径。\u003c/li>\n\u003cli>\u003cstrong>Alpine 的 \u003ccode>.apk\u003c/code> 和 Android 的 \u003ccode>.apk\u003c/code> 是两回事\u003c/strong>，安装方式完全不同。\u003c/li>\n\u003cli>\u003cstrong>snap 安装本地包必须加 \u003ccode>--dangerous\u003c/code>\u003c/strong>，否则会因未经签名而拒绝。\u003c/li>\n\u003c/ol>\n\u003cp>另外两个值得单独记住的：\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>别用 \u003ccode>make install\u003c/code> 覆盖发行版管理的文件\u003c/strong>。源码安装前先查有没有官方包：\u003ccode>apt list --installed | grep 软件名\u003c/code>。若已有，更新它而不是重装。\u003c/li>\n\u003cli>\u003cstrong>flatpak / snap 隔离了宿主环境\u003c/strong>，好处是依赖不冲突，代价是体积大、访问宿主文件需要额外授权（flatpak 用 \u003ccode>--filesystem=host\u003c/code> 或 portal）。\u003c/li>\n\u003c/ul>\n"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="playBtn" class="float-btn float-btn--play" type="button" aria-label="播放背景音乐" data-state="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
+    </svg>
+  </button>
+  <button id="pauseBtn" class="float-btn float-btn--pause" type="button" aria-label="暂停背景音乐" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="M9.5 7.5v9M14.5 7.5v9"/>
+    </svg>
+  </button>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="none"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>
