@@ -26,7 +26,7 @@
 
   <div class="shell">
     <header class="brand">
-      <span class="brand__meta">第 22 期，2026-12-15</span>
+      <span class="brand__meta">第 23 期，2026-12-23</span>
       <button id="themeToggle" class="brand__theme" type="button" aria-pressed="false">深色</button>
     </header>
 
@@ -39,9 +39,14 @@
       <section id="articles" class="archive" aria-labelledby="listTitle">
         <div class="archive__head">
           <h2 id="listTitle">文章归档</h2>
-          <span id="articleCount" class="archive__count">共 17 篇</span>
+          <span id="articleCount" class="archive__count">共 18 篇</span>
         </div>
         <div id="articleList"><article class="entry">
+          <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
+          <h3 class="entry__title"><a href="../posts/11.html"><span class="entry__title-main">WinPE 系统盘指南</span><span class="entry__title-sub">制作、部署与维护</span></a></h3>
+          <p class="entry__excerpt">不止于「点下一步」。从 UEFI/Legacy 启动链与 FAT32 4GB 限制讲起，给出可复制的 diskpart + DISM + bcdboot 部署流程、驱动注入、进入 PE 后的标准作业顺序、排障对照表，以及 Ventoy、定制 boot.wim、PXE 批量部署的进阶路线。</p>
+        </article>
+        <article class="entry">
           <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
           <h3 class="entry__title"><a href="../posts/10.html"><span class="entry__title-main">基础网络命令</span><span class="entry__title-sub">分层排查与环境判读</span></a></h3>
           <p class="entry__excerpt">不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。</p>
@@ -70,11 +75,6 @@
           <time class="entry__date" datetime="2026-11-11">2026.11.11</time>
           <h3 class="entry__title"><a href="../posts/5.html"><span class="entry__title-main">Windows 11 终端美化</span><span class="entry__title-sub">渲染与配置</span></a></h3>
           <p class="entry__excerpt">不止是换个配色。讲清终端 / Shell / ConPTY 三层关系、Nerd Font 与 PUA 字形的原理、settings.json 逐项配置、Oh My Posh 与 PSReadLine，附完整可复制配置与乱码、透明失效、SSH 主题不生效等排障表。</p>
-        </article>
-        <article class="entry">
-          <time class="entry__date" datetime="2024-01-04">2024.01.04</time>
-          <h3 class="entry__title"><a href="../posts/4.html"><span class="entry__title-main">boto3 操作</span><span class="entry__title-sub">DynamoDB 与 S3</span></a></h3>
-          <p class="entry__excerpt">boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。</p>
         </article></div>
         <nav id="pagination" class="pagination" aria-label="文章分页"><a href="../index.html">上一页</a>
         <a href="../index.html">第 1 页</a>
@@ -86,7 +86,7 @@
 
     <footer class="site-footer">
       <span>© <span id="year"></span> DRGJU</span>
-      <span>第 22 期 · 更新 2026-12-15</span>
+      <span>第 23 期 · 更新 2026-12-23</span>
     </footer>
   </div>
 
