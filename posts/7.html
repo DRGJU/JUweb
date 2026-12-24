@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>过去配一套 Python 环境要拼四样东西：<code>pyenv</code> 管解释器、<code>venv</code> 建环境、<code>pip</code> 装包、<code>pip-tools</code> 或 <code>Poetry</code> 锁版本。它们各自有自己的缓存、配置和锁文件格式，拼起来又慢又容易不一致。<strong>uv</strong> 做的事，是把这四层合并成一个有统一数据模型的工具。这篇不谈「快多少倍」，重点讲它的模型、多环境怎么落地，以及从旧工具迁过来会踩什么。</p>
 
 <h2>一、为什么快：不是换了语言这么简单</h2>

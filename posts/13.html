@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>给一台放在机房的 <strong>ThinkSystem SR650</strong> 装 Windows Server，人不在现场也能做完全程：BMC 提供带外控制台（相当于远程的显示器、键盘、光驱），剩下的关键只有一件事——<strong>让服务器能从网络取到那个 ISO</strong>。</p>
 <p>这篇是可直接照做的操作卡，按 <strong>BMC 配置 → 本地 HTTP 服务 → 虚拟介质挂载与安装</strong> 三段推进。HTTP 这一环给了 IIS 与 Python 两种方案：临时救急用 Python，长期常驻用 IIS，两者都能用，只是取舍不同。</p>
 

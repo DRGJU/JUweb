@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>一台刚装好的 Windows Server 2019，默认只是一台“更强的个人电脑”：本地账户、工作组、手工记 IP。要让它变成能管住几十台终端的域环境，需要四个角色协同——<strong>AD 域服务给出身份，DNS 让身份可被找到，DHCP 让终端自动落进这个体系，文件服务器让权限真正有用</strong>。</p>
 <p>顺序不能颠倒。域是地基，DNS 随域自动生成后才有意义，DHCP 依赖 DNS 下发域控地址，文件服务器的 NTFS 权限依赖域里的安全组。本文按这个顺序走完一遍，每个环节给两种走法：可复制的 PowerShell，以及服务器管理器里的图形化向导；并标注每一步真正会翻车的地方。</p>
 

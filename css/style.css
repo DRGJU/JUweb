@@ -178,7 +178,9 @@
 
 /* ===== 文章页：单栏，正文居中，代码块与表格铺满 ===== */
 .post {
-  /* 宽元素（头部 / 代码块 / 表格）以 640px 正文栏中轴为中心向两侧展开 */
+  /* 文章正文 38.5rem ≈ 616px ≈ 中文 36 字/行；首页 :root --measure 保持 40rem */
+  --measure: 38.5rem;
+  /* 宽元素（头部 / 代码块 / 表格）以正文栏中轴为中心向两侧展开 */
   --wide-block: min(var(--measure-wide), calc(100vw - 2 * var(--edge)));
   max-width: calc(var(--measure) + 2 * var(--edge));
   margin-inline: auto;
@@ -189,14 +191,15 @@
   width: var(--wide-block);
   max-width: none;
   margin-inline: calc((100% - var(--wide-block)) / 2);
-  padding-bottom: var(--space-lg);
+  padding-bottom: 28px;
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 .post__back { font-family: var(--font-outlier); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 0.2em; }
 .post__back:hover { text-decoration-color: currentColor; }
 .post__head-grid {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  /* 首列 = 宽块到正文轴的半差 - 栏间距，下限 5.5rem；期号刻度落宽块轴，眉标与标题落正文轴 */
+  grid-template-columns: max(5.5rem, calc((var(--wide-block) - var(--measure)) / 2 - var(--space-lg))) minmax(0, 1fr);
   column-gap: var(--space-lg);
   align-items: start;
   margin-top: var(--space-lg);
@@ -205,7 +208,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: var(--space-2xs);
+  padding-top: var(--space-xs);
   border-left: var(--rule-hair) solid var(--color-rule-strong);
   padding-left: var(--space-sm);
 }
@@ -247,12 +250,12 @@
 }
 .post__subtitle {
   margin-top: var(--space-xs);
-  font-size: var(--text-lg);
+  font-size: 1.1875rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--color-ink-2);
 }
-.post__tags { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.post__tags { display: flex; gap: var(--space-xs) var(--space-md); flex-wrap: wrap; margin-top: 20px; font-size: var(--text-sm); color: var(--color-muted); }
 .post__actions {
   margin-top: var(--space-2xl);
   font-family: var(--font-outlier);
@@ -267,19 +270,19 @@
   line-height: 1.8;
   font-size: 1.0625rem;
 }
-.post__body h2 { margin-top: var(--space-2xl); margin-bottom: var(--space-md); font-size: var(--text-xl); line-height: 1.35; }
-.post__body h3 { margin-top: var(--space-xl); margin-bottom: var(--space-xs); font-size: var(--text-title); }
-.post__body h4 { margin-top: var(--space-lg); margin-bottom: var(--space-2xs); font-size: var(--text-md); font-weight: 500; }
-.post__body p { margin-bottom: var(--space-lg); }
+.post__body h2 { margin-top: 56px; margin-bottom: 20px; font-size: 1.5rem; line-height: 1.4; }
+.post__body h3 { margin-top: 36px; margin-bottom: var(--space-sm); font-size: 1.1875rem; line-height: 1.45; }
+.post__body h4 { margin-top: 28px; margin-bottom: var(--space-xs); font-size: 1.0625rem; line-height: 1.45; font-weight: 500; }
+.post__body p { margin-bottom: var(--space-l); }
 .post__body a { text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 0.2em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .post__body a:hover { text-decoration-color: currentColor; }
 .post__body strong { font-weight: 500; }
-.post__body ul, .post__body ol { padding-left: var(--space-lg); margin-bottom: var(--space-lg); }
-.post__body li { margin-bottom: var(--space-2xs); }
+.post__body ul, .post__body ol { padding-left: var(--space-lg); margin-bottom: var(--space-l); }
+.post__body li { margin-bottom: 6px; }
 .post__body figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.9em; }
 .post__body :not(pre) > code {
-  padding: 0.12em 0.34em;
+  padding: 0.15em 0.35em;
   background: var(--color-code-chip);
   color: var(--color-code-ink);
   border-radius: 0;
@@ -289,16 +292,16 @@
   width: var(--wide-block);
   max-width: none;
   /* 负 margin 让宽块以正文栏中轴为中心向两侧展开 */
-  margin-block: var(--space-l) var(--space-xl);
+  margin-block: var(--space-xl) var(--space-xl);
   margin-inline: calc((100% - var(--wide-block)) / 2);
-  padding: 20px 24px;
+  padding: 24px;
   background: var(--color-code-bg);
   border: var(--rule-hair) solid var(--color-code-rule);
   border-top-color: var(--color-rule-strong);
   border-radius: 0;
   color: var(--color-code-ink);
-  font-size: 0.8625rem;
-  line-height: 1.7;
+  font-size: 0.875rem;
+  line-height: 1.75;
   tab-size: 2;
   overflow-x: auto;
 }
@@ -308,7 +311,7 @@
   position: relative;
   width: var(--wide-block);
   max-width: none;
-  margin-block: var(--space-l) var(--space-xl);
+  margin-block: var(--space-xl) var(--space-xl);
   margin-inline: calc((100% - var(--wide-block)) / 2);
 }
 .post__body .code-block pre { width: 100%; margin: 0; padding-right: 5.5rem; }
@@ -335,15 +338,16 @@
 .code-copy.is-copied, .code-copy.is-error { color: var(--color-ink); border-color: var(--color-rule-strong); }
 .post__body blockquote {
   margin-inline: 0;
-  padding-left: 20px;
-  border-left: var(--rule-hair) solid var(--color-rule-strong);
+  margin-block: var(--space-l);
+  padding-left: var(--space-lg);
+  border-left: 2px solid var(--color-rule-strong);
   color: var(--color-ink-2);
   font-style: normal;
 }
 .post__body .table-scroll {
   width: var(--wide-block);
   max-width: none;
-  margin-block: var(--space-l) var(--space-xl);
+  margin-block: var(--space-xl) var(--space-xl);
   margin-inline: calc((100% - var(--wide-block)) / 2);
   overflow-x: auto;
 }
@@ -351,22 +355,28 @@
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
-  font-size: var(--text-md);
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  line-height: 1.65;
 }
 /* 表格里的英文与命令单独放大 */
 .post__body th code, .post__body td code { font-size: 0.95em; }
+/* 行间线局部作用域，不改全局 --color-rule（首页报头 / 归档行共用） */
 .post__body th, .post__body td {
-  padding: 10px 14px;
+  padding: 12px 16px;
   text-align: left;
   vertical-align: top;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid oklch(0 0 0 / 0.12);
   overflow-wrap: break-word;
 }
+[data-theme="dark"] .post__body th, [data-theme="dark"] .post__body td {
+  border-bottom: var(--rule-hair) solid oklch(100% 0 0 / 0.16);
+}
 .post__body thead th { border-bottom: var(--rule-hair) solid var(--color-rule-strong); font-weight: 500; color: var(--color-ink); }
-/* 首列是行标签，给固定宽度，避免中文标签被挤成竖排 */
-.post__body th:first-child, .post__body td:first-child { width: 8rem; min-width: 7rem; }
+/* 首列是行标签，给弹性宽度，避免中文标签被挤成竖排 */
+.post__body th:first-child, .post__body td:first-child { width: clamp(6.5rem, 14%, 8.5rem); min-width: 6.5rem; }
 .post__body tbody tr:last-child td { border-bottom: var(--rule-hair) solid var(--color-rule-strong); }
+[data-theme="dark"] .post__body thead th,
+[data-theme="dark"] .post__body tbody tr:last-child td { border-bottom: var(--rule-hair) solid var(--color-rule-strong); }
 .post__body td { color: var(--color-ink-2); }
 .post__body hr { margin-block: var(--space-xl); border-color: var(--color-rule); }
 
@@ -381,7 +391,8 @@
   width: min(17rem, calc(100vw - 2 * var(--edge)));
   max-height: min(60vh, 30rem);
   overflow-y: auto;
-  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  /* 底部留白避开右下角反色目录按钮，避免末条被遮挡 */
+  padding: var(--space-md) var(--space-lg) 56px;
   background: var(--color-paper);
   border: var(--rule-hair) solid var(--color-rule-strong);
   font-family: var(--font-outlier);
@@ -487,10 +498,22 @@
   .entry__title, .post__title, .post__subtitle { white-space: nowrap; }
 }
 
+/* 中段宽度（48–56rem）：放开首列 5.5rem 下限，头部正文轴与正文栏对齐 */
+@media (min-width: 48rem) and (max-width: 56rem) {
+  .post__head-grid {
+    grid-template-columns: max(0px, calc((var(--wide-block) - var(--measure)) / 2 - var(--space-lg))) minmax(0, 1fr);
+  }
+}
+
 /* ===== 响应式 ===== */
 @media (max-width: 48rem) {
-  /* 窄屏期号刻度收成横排标记，标题与副标题自然折行 */
-  .post__head-grid { grid-template-columns: 1fr; row-gap: var(--space-sm); margin-top: var(--space-md); }
+  /* 窄屏期号刻度收成横排标记，标题与副标题自然折行；头部整体右移到正文轴 */
+  .post__head-grid {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-sm);
+    margin-top: var(--space-md);
+    margin-left: max(0px, calc((var(--wide-block) - var(--measure)) / 2));
+  }
   .post__issue {
     flex-direction: row;
     align-items: baseline;

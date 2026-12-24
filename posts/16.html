@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>Linux 没有统一的安装包格式，但现实中真正需要记住的只有三个：<strong><code>.deb</code></strong>（Debian/Ubuntu 系）、<strong><code>.rpm</code></strong>（RHEL/Fedora 系）、<strong><code>.pkg.tar.zst</code></strong>（Arch 系）。这三个覆盖了绝大多数桌面与服务器场景，其余发行版（Alpine、Void、Slackware、Nix、FreeBSD…）用到的格式，要么是这三类的分支变体，要么干脆是跨发行版的通用容器。</p>
 <p>所以这篇文章不追求把二十几种后缀平铺成一张大表，而是把三大系讲透：每一系的<strong>工具分层、仓库机制、依赖模型、元数据规范、签名验证、升降级路径与排障手法</strong>都给到可复制的命令；其他发行版压缩成末尾一张速查表，需要时能查到就够。</p>
 

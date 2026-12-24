@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p><code>@decorator</code> 大概是 Python 里最容易被「会用但说不清」的特性。多数教程停在「接收函数、返回函数」就结束了，可一到真实工程就会撞上：装饰后函数签名变了、装饰类方法报 TypeError、异步协程被包装成协程对象却没被 await、多个装饰器的顺序和想象的不一样。这篇从<strong>运行机制</strong>往下挖，把这些坑一次说透。</p>
 
 <h2>一、装饰器到底是什么</h2>

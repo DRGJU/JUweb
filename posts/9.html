@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>「这段代码不知道安不安全，先跑一下看看」——这句话本身就藏着两个问题：<strong>跑在哪里</strong>，以及<strong>看什么才算看懂了</strong>。很多人以为 <code>docker run --network none</code> 就万事大吉，结果容器共享宿主机内核、挂载了 socket、以 root 运行，一旦碰到内核漏洞照样出事。这篇从威胁模型出发，给一份能直接复制的验证配方，再讲清楚结果该怎么判读、以及沙箱能力的天花板在哪。</p>
 
 <h2>一、先写威胁模型，再选隔离手段</h2>

@@ -60,6 +60,13 @@ function enhanceCodeBlocks() {
     pre.parentNode.insertBefore(wrap, pre);
     wrap.appendChild(pre);
 
+    // 仅横向溢出时才让代码块成为可聚焦滚动区域
+    if (pre.scrollWidth > pre.clientWidth) {
+      pre.setAttribute('tabindex', '0');
+      pre.setAttribute('role', 'region');
+      pre.setAttribute('aria-label', '代码块');
+    }
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy';
@@ -83,17 +90,29 @@ function enhanceCodeBlocks() {
           if (!ok) throw new Error('copy failed');
         }
         btn.textContent = '已复制';
+        btn.setAttribute('aria-label', '代码已复制');
         btn.classList.add('is-copied');
       } catch {
         btn.textContent = '复制失败';
+        btn.setAttribute('aria-label', '复制失败，点击重试');
         btn.classList.add('is-error');
       }
       window.setTimeout(() => {
         btn.textContent = '复制';
+        btn.setAttribute('aria-label', '复制代码');
         btn.classList.remove('is-copied', 'is-error');
       }, 1800);
     });
     wrap.appendChild(btn);
+  });
+
+  // 仅横向溢出的表格容器才需要键盘可达的滚动区域语义
+  body.querySelectorAll('.table-scroll').forEach((scroller) => {
+    if (scroller.scrollWidth > scroller.clientWidth) {
+      scroller.setAttribute('tabindex', '0');
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', '可横向滚动的表格');
+    }
   });
 }
 
@@ -111,8 +130,11 @@ function buildTOC() {
   headings.forEach((h, i) => {
     if (!h.id) h.id = `section-${i + 1}`;
     const a = document.createElement('a');
+    const text = h.textContent.trim();
     a.href = `#${h.id}`;
-    a.textContent = h.textContent.trim();
+    a.textContent = text;
+    // 常驻 9.5rem 栏会截断长标题，hover 显示全名，读屏仍读全文
+    a.title = text;
     if (h.tagName === 'H3') a.classList.add('post-toc__sub');
     toc.appendChild(a);
     links.push({ a, h });
@@ -125,12 +147,18 @@ function buildTOC() {
   const backdrop = document.getElementById('tocBackdrop');
   const closePanel = () => {
     toc.classList.remove('is-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', '打开文章目录');
+    }
     if (backdrop) backdrop.hidden = true;
   };
   const openPanel = () => {
     toc.classList.add('is-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', '关闭文章目录');
+    }
     if (backdrop) backdrop.hidden = false;
   };
   if (toggle) {
@@ -158,6 +186,7 @@ function buildTOC() {
   });
 
   let ticking = false;
+  let activeLink = null;
   const update = () => {
     const line = 200;
     let active = links[0];
@@ -167,6 +196,13 @@ function buildTOC() {
     }
     links.forEach(({ a }) => a.classList.remove('is-active'));
     active?.a.classList.add('is-active');
+    // 仅当激活项变化时调整目录自身滚动位置，禁止 scrollIntoView 连带滚动主页面
+    if (active && active.a !== activeLink) {
+      activeLink = active.a;
+      const target = active.a.offsetTop - (toc.clientHeight - active.a.offsetHeight) / 2;
+      const max = Math.max(0, toc.scrollHeight - toc.clientHeight);
+      toc.scrollTop = Math.min(max, Math.max(0, target));
+    }
     ticking = false;
   };
   window.addEventListener('scroll', () => {
@@ -176,7 +212,37 @@ function buildTOC() {
     }
   }, { passive: true });
   update();
+
+  // 深链兜底：刷新后 hash 命中已生成的标题 ID 时主动定位一次
+  if (location.hash) {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = location.hash.slice(1); }
+    const hit = links.find(({ h }) => h.id === id);
+    if (hit) {
+      hit.h.scrollIntoView({ behavior: 'auto', block: 'start' });
+      update();
+    }
+  }
 }
+
+// 「跳到正文」：配合 #postContent 的 tabindex="-1" 把焦点真正移入正文
+function focusSkipTarget() {
+  if (location.hash === '#postContent') {
+    document.getElementById('postContent')?.focus({ preventScroll: true });
+  }
+}
+window.addEventListener('hashchange', () => window.setTimeout(focusSkipTarget, 20));
+document.querySelector('a[href="#postContent"]')?.addEventListener('click', (e) => {
+  const target = document.getElementById('postContent');
+  if (!target) return;
+  e.preventDefault();
+  history.replaceState(null, '', '#postContent');
+  focusSkipTarget();
+  target.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+});
 
 initTheme();
 initControls();
@@ -190,3 +256,4 @@ if (article) {
 }
 enhanceCodeBlocks();
 buildTOC();
+window.addEventListener('load', () => window.setTimeout(focusSkipTarget, 20));

@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 
 <p>很多人第一次装 LazyVim，会先去 GitHub 搜一份星标最高的 dotfiles 整仓克隆回来，结果被几百行配置绑住：想改一个键位得先读懂别人三层封装，上游一升级就满屏报错。其实 LazyVim 的设计初衷恰恰相反——<strong>它把 90% 的常用配置预先配好，你只需要声明剩下的 10%</strong>。</p>
 <p>这篇按「先理解分层、再动手安装、最后逐项定制」的顺序写：从目录结构和启动流程讲起，覆盖安装与依赖、三个配置层的边界、插件的新增/禁用/覆盖、LSP 与格式化、键位速查，最后给出一份可直接套用的 Python 开发配置和排障表。所有代码片段都可以直接复制进自己的 <code>~/.config/nvim</code>。</p>

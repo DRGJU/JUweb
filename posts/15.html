@@ -55,7 +55,7 @@
           </div>
         </div>
       </header>
-      <div id="postContent" class="post__body">
+      <div id="postContent" class="post__body" tabindex="-1">
 <p>装完一台新系统，真正耗时的从来不是安装本身，而是<strong>装完之后那一长串没人告诉你的收尾工作</strong>：显卡驱动没装、Secure Boot 把模块拦在门外、<code>fd</code> 命令找不到、Fedora 上 <code>dnf groupinstall</code> 直接报错、容器里看不到 GPU……每一个都能单独耗掉一个周末。</p>
 <p>这篇按<strong>「装机后必装」</strong>组织成一份可逐条执行的清单，覆盖 Ubuntu 26.04 LTS、Debian 13、Fedora 45、Arch Linux 四个发行版，显卡部分覆盖 Intel / AMD / NVIDIA 三类，末尾附一份验收脚本。所有版本信息按 <strong>2026 年 12 月</strong>的实际发行状态核对过，包含几个容易踩的坑（Fedora 45 的 dnf5 变更、Debian 13 的 NVIDIA 版本错配、NVIDIA 从 615 分支起只发开源内核模块）。</p>
 

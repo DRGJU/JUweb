@@ -11,8 +11,8 @@
   /* 版面：单栏中轴，所有内容同轴，宽度由 --measure 决定 */
   --edge: 29px;
   --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
-  /* 正文测量宽度 40rem ≈ 640px ≈ 中文 37 字/行；代码块与表格铺满此轴 */
-  --measure: 40rem; --measure-wide: 1040px;
+  /* 正文测量宽度 40rem ≈ 640px ≈ 中文 37 字/行；宽块（目录 / 翻页器 / 文章宽元素）基准 920px */
+  --measure: 40rem; --measure-wide: 920px;
 
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
@@ -24,8 +24,8 @@
   --color-rule: oklch(0 0 0 / 0.14);
   --color-rule-strong: oklch(0 0 0 / 0.56);
   --color-rule-2: oklch(0 0 0 / 0.56);
-  --color-code-bg: #F3F2EE;
-  --color-code-chip: #E8E7E2;
+  --color-code-bg: #F1F0EB;
+  --color-code-chip: #E4E3DD;
   --color-code-rule: oklch(0 0 0 / 0.16);
   --color-code-ink: #2C2C30;
   /* 无彩色强调色：链接靠下划线与反色区分 */
@@ -61,8 +61,8 @@
   --color-rule: oklch(100% 0 0 / 0.14);
   --color-rule-strong: oklch(100% 0 0 / 0.48);
   --color-rule-2: oklch(100% 0 0 / 0.48);
-  --color-code-bg: #1C1C1F;
-  --color-code-chip: #27272B;
+  --color-code-bg: #202024;
+  --color-code-chip: #2C2C31;
   --color-code-rule: oklch(100% 0 0 / 0.16);
   --color-code-ink: #D8D8D4;
   --color-accent: #EDEDEA;
