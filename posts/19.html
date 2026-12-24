@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omarchy 安装：步骤与装后必做 | DRGJU</title>
+  <meta name="description" content="Omarchy 安装前置条件、ISO 写盘与五步安装流程，以及装后更新、语言与版本切换、主题、快捷键、Secure Boot、快照回滚和避坑清单。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Omarchy 安装：步骤与装后必做">
+  <meta property="og:description" content="Omarchy 安装前置条件、ISO 写盘与五步安装流程，以及装后更新、语言与版本切换、主题、快捷键、Secure Boot、快照回滚和避坑清单。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/19.html">
+  <meta property="article:published_time" content="2026-12-23">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/19.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <button id="tocToggle" class="toc-toggle" type="button"
+          aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+  </button>
+  <div id="tocBackdrop" class="toc-backdrop" hidden></div>
+  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">19</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-23">2026-12-23</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Omarchy 安装</h1>
+            <p id="postSubtitle" class="post__subtitle">步骤与装后必做</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Omarchy</span><span class="post__tag">Arch Linux</span><span class="post__tag">Hyprland</span><span class="post__tag">安装</span><span class="post__tag">omarchy update</span><span class="post__tag">双系统</span><span class="post__tag">Linux</span></div>
+          </div>
+        </div>
+      </header>
+      <div id="postContent" class="post__body">
+
+<p>Omarchy = Arch Linux + Hyprland + Quickshell，ISO 安装，全程约 5 个问题、1–5 分钟。以下只列可执行步骤与避坑项。</p>
+
+<h2>一、安装前准备</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>项目</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>ISO 架构</td><td>Intel/AMD 选 <code>x86_64</code>；DGX Spark / Raspberry Pi 4 选 <code>ARM</code>；高通笔记本选 <code>Snapdragon</code></td></tr>
+<tr><td>中国版镜像</td><td>中国大陆从 <code>omarchy.cn</code> 下载（含国内镜像与替代应用）</td></tr>
+<tr><td>Apple Silicon Mac</td><td>不用 ISO/U 盘，在 macOS 运行 Omarchy M 安装器，需约 15 GB 空间</td></tr>
+<tr><td>UEFI</td><td>关闭 <strong>Secure Boot</strong>，保留 <strong>TPM 2.0</strong> 开启；Secure Boot 装完后再配置</td></tr>
+<tr><td>键盘</td><td>必须用有线或 2.4GHz 键盘——全盘加密解锁时蓝牙键盘不能用</td></tr>
+<tr><td>启动盘</td><td>16 GB+ U 盘；Windows 用 Rufus，macOS 用 balenaEtcher，Linux 用 caligula</td></tr>
+<tr><td>数据</td><td>全盘安装会清空所选磁盘，先备份；双系统先在 Windows 关闭 BitLocker</td></tr>
+</tbody>
+</table></div>
+
+<pre><code># Linux 写盘（/dev/sdX 换成实际 U 盘，先确认设备名）
+caligula write omarchy-x86_64.iso /dev/sdX
+
+# 校验（官网提供 SHA-256）
+sha256sum omarchy-x86_64.iso</code></pre>
+
+<h2>二、安装步骤</h2>
+
+<ol>
+<li>U 盘启动。欢迎界面按 <code>Space</code> 可先免安装试用完整桌面（不动磁盘，可验 Wi-Fi、声音、主题）。</li>
+<li>选安装方式：<strong>全盘</strong>（接管整块盘）或<strong>空闲空间</strong>（与 Windows 双系统，需先留未分配空间）。默认全盘加密。</li>
+<li>回答 5 个问题：键盘布局、用户名、密码、主机名、时区等。</li>
+<li>选目标磁盘，确认格式化，等待 1–5 分钟。</li>
+<li>重启并拔出 U 盘，输入加密密码登录。</li>
+</ol>
+
+<div class="table-scroll"><table>
+<thead><tr><th>场景</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td>替他人装机</td><td>安装器首屏（键盘选择）按 <code>Ctrl + C</code>，用户名/密码/布局推迟到首次开机设；首次设的密码即加密密码</td></tr>
+<tr><td>无加密安装</td><td>磁盘格式化确认时按 <code>Ctrl + C</code>（仅限远程或临时机）</td></tr>
+<tr><td>无人值守 / 批量</td><td>第二块磁盘提供配置文件，免键盘免向导</td></tr>
+<tr><td>免输密码开机</td><td>启用 Passwordless login，而不是关闭磁盘加密</td></tr>
+</tbody>
+</table></div>
+
+<h2>三、装后必做</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>事项</th><th>命令 / 入口</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>系统更新</td><td><code>omarchy update</code> 或 <code>Super + Space</code> → Update &gt; Omarchy</td><td>先建快照、装新版、跑迁移；<strong>不要直接 <code>pacman -Syu</code> / <code>yay -Syu</code></strong></td></tr>
+<tr><td>切换语言</td><td><code>omarchy language list</code> → <code>omarchy language &lt;code&gt;</code></td><td>默认英语；已打开的应用需重启才切换</td></tr>
+<tr><td>切换版本</td><td><code>omarchy region set cn</code> / <code>omarchy region set global</code></td><td>中国版换国内镜像与可用应用；npm/pip/Go 下次重启生效</td></tr>
+<tr><td>主题 / 壁纸</td><td><code>Super + Ctrl + T</code> / <code>Super + Ctrl + W</code></td><td>主题同步作用于桌面、终端、Neovim、浏览器与锁屏</td></tr>
+<tr><td>查看/改键位</td><td><code>Super + K</code>；<code>~/.config/hypr/bindings.lua</code></td><td>4.x 不再加载 3.x 的 <code>bindings.conf</code></td></tr>
+<tr><td>输入语言</td><td><code>Super + I</code></td><td>多布局/输入法间切换</td></tr>
+<tr><td>回滚更新</td><td><code>Super + Space</code> → System &gt; Snapshots，或开机按住 <code>Space</code></td><td>选更新前的快照；Limine 启动时按任意键进入</td></tr>
+<tr><td>开启 Secure Boot</td><td>装完后再在 Omarchy 内配置</td><td>装系统时 U 盘不能在 Secure Boot 下启动</td></tr>
+<tr><td>进 BIOS</td><td><code>omarchy system firmware</code></td><td>或在系统菜单按住 <code>Alt</code> 后选 Reboot</td></tr>
+</tbody>
+</table></div>
+
+<pre><code># 最小装后初始化（按需执行）
+omarchy update
+omarchy language list &amp;&amp; omarchy language zh-CN
+omarchy region set cn
+omarchy kernel list</code></pre>
+
+<h2>四、高频快捷键</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>按键</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td><code>Super + Space</code></td><td>Omarchy 主菜单（应用、设置、安装、更新）</td></tr>
+<tr><td><code>Super + Return</code> / <code>Super + Shift + Return</code></td><td>终端 / 浏览器</td></tr>
+<tr><td><code>Super + C / V / X</code></td><td>全局复制 / 粘贴 / 剪切（终端内同样可用）</td></tr>
+<tr><td><code>Super + K</code></td><td>全部快捷键总览</td></tr>
+<tr><td><code>Super + W</code> / <code>Super + F</code></td><td>关闭窗口 / 全屏</td></tr>
+<tr><td><code>Super + J</code> / <code>Super + T</code></td><td>切换窗口横竖排布 / 平铺与浮动</td></tr>
+<tr><td><code>Super + Escape</code> / <code>Super + Ctrl + L</code></td><td>系统菜单 / 锁屏</td></tr>
+<tr><td><code>Super + Ctrl + C</code> / <code>Super + Ctrl + Alt + C</code></td><td>截图菜单 / 直接截图</td></tr>
+</tbody>
+</table></div>
+
+<h2>五、避坑清单</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>坑</th><th>后果</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td>蓝牙键盘开机解锁</td><td>进不了加密密码，无法开机</td><td>备有线或 2.4GHz 键盘</td></tr>
+<tr><td>全盘安装选错磁盘</td><td>数据不可恢复</td><td>格式化前逐项核对磁盘，先备份</td></tr>
+<tr><td>双系统未关 BitLocker</td><td>无法引导 / 分区访问异常</td><td>Windows 端先关闭 BitLocker 再装</td></tr>
+<tr><td>Secure Boot 开启时启动 U 盘</td><td>U 盘不引导</td><td>UEFI 先关 Secure Boot，装完再开</td></tr>
+<tr><td>直接 <code>pacman -Syu</code></td><td>跳过快照与迁移，易把系统搞坏</td><td>只用 <code>omarchy update</code></td></tr>
+<tr><td>更新后异常</td><td>配置或驱动失效</td><td>开机按住 <code>Space</code> 回滚快照</td></tr>
+<tr><td>执行 <code>omarchy reinstall</code></td><td>覆盖所有默认配置文件的自定义修改</td><td>先备份 <code>~/.config</code></td></tr>
+<tr><td>中国大陆用国际版</td><td>镜像慢、部分服务不可用</td><td>从 <code>omarchy.cn</code> 下 ISO 或 <code>omarchy region set cn</code></td></tr>
+</tbody>
+</table></div></div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
+
+  <script type="application/json" id="post-data">{"id":19,"title":"Omarchy 安装：步骤与装后必做","excerpt":"Omarchy 安装前置条件、ISO 写盘与五步安装流程，以及装后更新、语言与版本切换、主题、快捷键、Secure Boot、快照回滚和避坑清单。","date":"2026-12-23","category":"技术","tags":["Omarchy","Arch Linux","Hyprland","安装","omarchy update","双系统","Linux"],"cover":{"src":"https://images.pexels.com/photos/1181677/pexels-photo-1181677.jpeg?auto=compress&cs=tinysrgb&w=1280","alt":"终端窗口中的命令行与代码"},"content":"\n\n\u003cp>Omarchy = Arch Linux + Hyprland + Quickshell，ISO 安装，全程约 5 个问题、1–5 分钟。以下只列可执行步骤与避坑项。\u003c/p>\n\n\u003ch2>一、安装前准备\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>项目\u003c/th>\u003cth>要求\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>ISO 架构\u003c/td>\u003ctd>Intel/AMD 选 \u003ccode>x86_64\u003c/code>；DGX Spark / Raspberry Pi 4 选 \u003ccode>ARM\u003c/code>；高通笔记本选 \u003ccode>Snapdragon\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>中国版镜像\u003c/td>\u003ctd>中国大陆从 \u003ccode>omarchy.cn\u003c/code> 下载（含国内镜像与替代应用）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Apple Silicon Mac\u003c/td>\u003ctd>不用 ISO/U 盘，在 macOS 运行 Omarchy M 安装器，需约 15 GB 空间\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>UEFI\u003c/td>\u003ctd>关闭 \u003cstrong>Secure Boot\u003c/strong>，保留 \u003cstrong>TPM 2.0\u003c/strong> 开启；Secure Boot 装完后再配置\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>键盘\u003c/td>\u003ctd>必须用有线或 2.4GHz 键盘——全盘加密解锁时蓝牙键盘不能用\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>启动盘\u003c/td>\u003ctd>16 GB+ U 盘；Windows 用 Rufus，macOS 用 balenaEtcher，Linux 用 caligula\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>数据\u003c/td>\u003ctd>全盘安装会清空所选磁盘，先备份；双系统先在 Windows 关闭 BitLocker\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cpre>\u003ccode># Linux 写盘（/dev/sdX 换成实际 U 盘，先确认设备名）\ncaligula write omarchy-x86_64.iso /dev/sdX\n\n# 校验（官网提供 SHA-256）\nsha256sum omarchy-x86_64.iso\u003c/code>\u003c/pre>\n\n\u003ch2>二、安装步骤\u003c/h2>\n\n\u003col>\n\u003cli>U 盘启动。欢迎界面按 \u003ccode>Space\u003c/code> 可先免安装试用完整桌面（不动磁盘，可验 Wi-Fi、声音、主题）。\u003c/li>\n\u003cli>选安装方式：\u003cstrong>全盘\u003c/strong>（接管整块盘）或\u003cstrong>空闲空间\u003c/strong>（与 Windows 双系统，需先留未分配空间）。默认全盘加密。\u003c/li>\n\u003cli>回答 5 个问题：键盘布局、用户名、密码、主机名、时区等。\u003c/li>\n\u003cli>选目标磁盘，确认格式化，等待 1–5 分钟。\u003c/li>\n\u003cli>重启并拔出 U 盘，输入加密密码登录。\u003c/li>\n\u003c/ol>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>场景\u003c/th>\u003cth>操作\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>替他人装机\u003c/td>\u003ctd>安装器首屏（键盘选择）按 \u003ccode>Ctrl + C\u003c/code>，用户名/密码/布局推迟到首次开机设；首次设的密码即加密密码\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>无加密安装\u003c/td>\u003ctd>磁盘格式化确认时按 \u003ccode>Ctrl + C\u003c/code>（仅限远程或临时机）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>无人值守 / 批量\u003c/td>\u003ctd>第二块磁盘提供配置文件，免键盘免向导\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>免输密码开机\u003c/td>\u003ctd>启用 Passwordless login，而不是关闭磁盘加密\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>三、装后必做\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>事项\u003c/th>\u003cth>命令 / 入口\u003c/th>\u003cth>说明\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>系统更新\u003c/td>\u003ctd>\u003ccode>omarchy update\u003c/code> 或 \u003ccode>Super + Space\u003c/code> → Update &gt; Omarchy\u003c/td>\u003ctd>先建快照、装新版、跑迁移；\u003cstrong>不要直接 \u003ccode>pacman -Syu\u003c/code> / \u003ccode>yay -Syu\u003c/code>\u003c/strong>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>切换语言\u003c/td>\u003ctd>\u003ccode>omarchy language list\u003c/code> → \u003ccode>omarchy language &lt;code&gt;\u003c/code>\u003c/td>\u003ctd>默认英语；已打开的应用需重启才切换\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>切换版本\u003c/td>\u003ctd>\u003ccode>omarchy region set cn\u003c/code> / \u003ccode>omarchy region set global\u003c/code>\u003c/td>\u003ctd>中国版换国内镜像与可用应用；npm/pip/Go 下次重启生效\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>主题 / 壁纸\u003c/td>\u003ctd>\u003ccode>Super + Ctrl + T\u003c/code> / \u003ccode>Super + Ctrl + W\u003c/code>\u003c/td>\u003ctd>主题同步作用于桌面、终端、Neovim、浏览器与锁屏\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>查看/改键位\u003c/td>\u003ctd>\u003ccode>Super + K\u003c/code>；\u003ccode>~/.config/hypr/bindings.lua\u003c/code>\u003c/td>\u003ctd>4.x 不再加载 3.x 的 \u003ccode>bindings.conf\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>输入语言\u003c/td>\u003ctd>\u003ccode>Super + I\u003c/code>\u003c/td>\u003ctd>多布局/输入法间切换\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>回滚更新\u003c/td>\u003ctd>\u003ccode>Super + Space\u003c/code> → System &gt; Snapshots，或开机按住 \u003ccode>Space\u003c/code>\u003c/td>\u003ctd>选更新前的快照；Limine 启动时按任意键进入\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>开启 Secure Boot\u003c/td>\u003ctd>装完后再在 Omarchy 内配置\u003c/td>\u003ctd>装系统时 U 盘不能在 Secure Boot 下启动\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>进 BIOS\u003c/td>\u003ctd>\u003ccode>omarchy system firmware\u003c/code>\u003c/td>\u003ctd>或在系统菜单按住 \u003ccode>Alt\u003c/code> 后选 Reboot\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cpre>\u003ccode># 最小装后初始化（按需执行）\nomarchy update\nomarchy language list &amp;&amp; omarchy language zh-CN\nomarchy region set cn\nomarchy kernel list\u003c/code>\u003c/pre>\n\n\u003ch2>四、高频快捷键\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>按键\u003c/th>\u003cth>功能\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>Super + Space\u003c/code>\u003c/td>\u003ctd>Omarchy 主菜单（应用、设置、安装、更新）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + Return\u003c/code> / \u003ccode>Super + Shift + Return\u003c/code>\u003c/td>\u003ctd>终端 / 浏览器\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + C / V / X\u003c/code>\u003c/td>\u003ctd>全局复制 / 粘贴 / 剪切（终端内同样可用）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + K\u003c/code>\u003c/td>\u003ctd>全部快捷键总览\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + W\u003c/code> / \u003ccode>Super + F\u003c/code>\u003c/td>\u003ctd>关闭窗口 / 全屏\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + J\u003c/code> / \u003ccode>Super + T\u003c/code>\u003c/td>\u003ctd>切换窗口横竖排布 / 平铺与浮动\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + Escape\u003c/code> / \u003ccode>Super + Ctrl + L\u003c/code>\u003c/td>\u003ctd>系统菜单 / 锁屏\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Super + Ctrl + C\u003c/code> / \u003ccode>Super + Ctrl + Alt + C\u003c/code>\u003c/td>\u003ctd>截图菜单 / 直接截图\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>五、避坑清单\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>坑\u003c/th>\u003cth>后果\u003c/th>\u003cth>处置\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>蓝牙键盘开机解锁\u003c/td>\u003ctd>进不了加密密码，无法开机\u003c/td>\u003ctd>备有线或 2.4GHz 键盘\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>全盘安装选错磁盘\u003c/td>\u003ctd>数据不可恢复\u003c/td>\u003ctd>格式化前逐项核对磁盘，先备份\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>双系统未关 BitLocker\u003c/td>\u003ctd>无法引导 / 分区访问异常\u003c/td>\u003ctd>Windows 端先关闭 BitLocker 再装\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Secure Boot 开启时启动 U 盘\u003c/td>\u003ctd>U 盘不引导\u003c/td>\u003ctd>UEFI 先关 Secure Boot，装完再开\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>直接 \u003ccode>pacman -Syu\u003c/code>\u003c/td>\u003ctd>跳过快照与迁移，易把系统搞坏\u003c/td>\u003ctd>只用 \u003ccode>omarchy update\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>更新后异常\u003c/td>\u003ctd>配置或驱动失效\u003c/td>\u003ctd>开机按住 \u003ccode>Space\u003c/code> 回滚快照\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>执行 \u003ccode>omarchy reinstall\u003c/code>\u003c/td>\u003ctd>覆盖所有默认配置文件的自定义修改\u003c/td>\u003ctd>先备份 \u003ccode>~/.config\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>中国大陆用国际版\u003c/td>\u003ctd>镜像慢、部分服务不可用\u003c/td>\u003ctd>从 \u003ccode>omarchy.cn\u003c/code> 下 ISO 或 \u003ccode>omarchy region set cn\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 6.5 18 12 8 17.5Z"/>
+    </svg>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9 7v10M15 7v10"/>
+    </svg>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M12 4a8 8 0 1 1-8 8"/>
+    </svg>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M7 7l10 10M17 7 7 17"/>
+    </svg>
+  </button>
+  <span id="musicStatus" class="visually-hidden" aria-live="polite"></span>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="metadata"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>
