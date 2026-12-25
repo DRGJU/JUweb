@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood 语言入门：安装、语法与测试 | DRGJU</title>
+  <meta name="description" content="从安装与第一个项目讲起，梳理 Blood 的所有权与借用、needs/provide 类型化效应、内建单元与属性测试、结构化并发、@derive 与包管理，并给出 pre-alpha 阶段的避坑清单。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Blood 语言入门：安装、语法与测试">
+  <meta property="og:description" content="从安装与第一个项目讲起，梳理 Blood 的所有权与借用、needs/provide 类型化效应、内建单元与属性测试、结构化并发、@derive 与包管理，并给出 pre-alpha 阶段的避坑清单。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/20.html">
+  <meta property="article:published_time" content="2026-12-25">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/20.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <button id="tocToggle" class="toc-toggle" type="button"
+          aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+  </button>
+  <div id="tocBackdrop" class="toc-backdrop" hidden></div>
+  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">20</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-25">2026-12-25</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Blood 语言入门</h1>
+            <p id="postSubtitle" class="post__subtitle">安装、语法与测试</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Blood</span><span class="post__tag">系统编程</span><span class="post__tag">编译期所有权</span><span class="post__tag">类型化效应</span><span class="post__tag">属性测试</span><span class="post__tag">结构化并发</span><span class="post__tag">WebAssembly</span></div>
+          </div>
+        </div>
+      </header>
+      <div id="postContent" class="post__body" tabindex="-1"><p>Blood 是 Anomaly（OpenCode 团队）在 2026 年 12 月开源的系统编程语言，编译目标是原生机器码和 WebAssembly。它把<strong>编译期所有权检查、类型化效应、结构化并发和内置测试/验证</strong>放进同一套工具链：不靠 GC，也不需要手写生命周期参数；函数把依赖的系统服务写进签名，测试时直接替换成内存实现。</p>
+<p><strong>先说清楚现状</strong>：Blood 处于 early pre-alpha，1.0 之前不承诺向后兼容，所有权检查器有已知缺口，密码学与 TLS 未经审计，官方明确要求不要用于生产。这篇只讲怎么装、怎么写、怎么测，让你在本地把这门语言跑起来并建立正确的心智模型。</p>
+
+<h2>一、先搞清 Blood 的定位</h2>
+
+<h3>1.1 它想解决的三个问题</h3>
+
+<div class="table-scroll"><table>
+<thead><tr><th>设计点</th><th>Blood 的做法</th><th>带来的变化</th></tr></thead>
+<tbody>
+<tr><td>内存安全</td><td>编译期所有权检查，无 GC、无 <code>'a</code> 生命周期参数</td><td>省掉生命周期标注负担，由编译器推断借用关系</td></tr>
+<tr><td>副作用管理</td><td>函数签名用 <code>needs</code> 声明服务、<code>fails</code> 声明失败</td><td>依赖注入提升为语言能力，测试无需 mock 框架</td></tr>
+<tr><td>正确性验证</td><td>内建属性测试、缩减（shrink）与有限模型检查</td><td>工具链自带 <code>blood test</code> 与 <code>verify</code> 库</td></tr>
+<tr><td>迭代速度</td><td>增量检查 + 跳过结果不可能变化的测试</td><td>官方称自家 360 万行代码改一行约 0.2 秒</td></tr>
+<tr><td>并发</td><td><code>scope</code> / <code>fork</code> / <code>all</code> / <code>race</code></td><td>作用域返回前等待全部子任务，避免泄漏与孤儿任务</td></tr>
+</tbody>
+</table></div>
+
+<h3>1.2 和 Rust 的关键差别</h3>
+
+<p>Blood 常被拿来和 Rust 比较，但两者取向不同：Rust 用借用检查器和显式生命周期建立安全基础；Blood 在此基础上把<strong>依赖声明、测试与验证</strong>更深地整合进语言本身。需要特别留意的是，Blood 的 <code>requires</code> / <code>ensures</code> 是<strong>运行时契约检查，不是形式化证明</strong>。</p>
+
+<div class="table-scroll"><table>
+<thead><tr><th>维度</th><th>Blood</th><th>Rust</th></tr></thead>
+<tbody>
+<tr><td>内存模型</td><td>编译期所有权，无 GC、无生命周期参数</td><td>所有权 + 借用 + 显式生命周期标注</td></tr>
+<tr><td>依赖与副作用</td><td><code>needs</code> / <code>provide</code> 语言级服务注入</td><td>Trait / 泛型 / 框架级依赖注入</td></tr>
+<tr><td>测试</td><td>内建 <code>test</code>、属性测试、模型检查</td><td>外部测试框架与生态库</td></tr>
+<tr><td>契约</td><td>运行时检查，非证明</td><td>无内建契约（外部 crate）</td></tr>
+<tr><td>成熟度</td><td>pre-alpha，无向后兼容承诺</td><td>稳定、生态成熟</td></tr>
+</tbody>
+</table></div>
+
+<h2>二、安装与第一个项目</h2>
+
+<h3>2.1 平台要求</h3>
+
+<div class="table-scroll"><table>
+<thead><tr><th>平台</th><th>前置条件</th></tr></thead>
+<tbody>
+<tr><td>Linux x86-64</td><td>glibc 2.27+、Clang 16+、Haswell / Zen 或更新 CPU</td></tr>
+<tr><td>Linux arm64</td><td>glibc 2.27+、Clang 16+、Graviton2 / Raspberry Pi 5 或更新</td></tr>
+<tr><td>macOS 15+ Apple Silicon</td><td>Xcode Command Line Tools</td></tr>
+<tr><td>Windows 10/11 x86-64</td><td>实验性支持，见官方 Windows 引导文档</td></tr>
+</tbody>
+</table></div>
+
+<p>CPU 较老时设置 <code>BLOOD_CPU=generic</code> 再安装；需要编译 WebAssembly 时另装 <code>wasm-ld</code>。安装脚本会把编译器与标准库装到 <code>~/.blood</code>，不加遥测、不自行检查更新。</p>
+
+<pre><code>curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"   # 写入 ~/.bashrc 或 ~/.zshrc 持久化
+
+blood new hello &amp;&amp; cd hello
+blood test
+blood run</code></pre>
+
+<p><code>blood new</code> 会生成 <code>package.blood</code>（包清单）与 <code>main.blood</code>（入口）。<code>blood test</code> 是日常开发的内循环，<code>blood run</code> 构建并运行 <code>main</code>。macOS / Linux 下用 <code>blood update</code> 升级工具链。</p>
+
+<h3>2.2 日常命令速查</h3>
+
+<div class="table-scroll"><table>
+<thead><tr><th>命令</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>blood test</code></td><td>运行测试，跳过结果不可能变化的用例</td></tr>
+<tr><td><code>blood check</code></td><td>类型与所有权检查（增量复用结果）</td></tr>
+<tr><td><code>blood lint</code></td><td>静态检查，<code>--fix</code> 自动修复</td></tr>
+<tr><td><code>blood run</code></td><td>构建并运行入口</td></tr>
+<tr><td><code>blood build</code></td><td>构建原生二进制，<code>--target wasm32-unknown-unknown</code> 构建 WASM</td></tr>
+<tr><td><code>blood guide</code></td><td>离线参考卡片，不用联网查文档</td></tr>
+<tr><td><code>blood map --sig</code> / <code>blood show --sig</code></td><td>按签名检索符号 / 查看单个符号</td></tr>
+<tr><td><code>blood pkg add</code> / <code>blood pkg lock</code></td><td>添加包依赖 / 锁定清单</td></tr>
+</tbody>
+</table></div>
+
+<p>推荐节奏：改完先 <code>blood test</code>，收尾用 <code>blood check</code> 与 <code>blood lint</code>。查标准库符号优先用 <code>blood guide</code> 和 <code>blood map --sig</code>，比翻文档快。</p>
+
+<h2>三、语言基础：从变量到控制流</h2>
+
+<h3>3.1 绑定、字符串与函数</h3>
+
+<pre><code>let count: u64 = 3
+let ratio: f64 = 0.5
+let name = "Ada"
+let text = "hi $name (${count + 1})"   # 支持 $var 与 ${expr} 插值
+let xs: Vec&lt;u64&gt; = [1, 2, 3]
+let found: Option&lt;u64&gt; = .Some(7)
+
+pub struct Point { x: i64, y: i64 }
+
+pub fn Point.norm2(p: Point) -&gt; i64 {   # 首参为类型即定义方法
+    p.x * p.x + p.y * p.y
+}
+let p = Point { x: 3, y: 4 }
+p.norm2()</code></pre>
+
+<p><code>let</code> 默认可变，类型能推断时可不标注。<code>pub</code> 导出项与字段，<code>priv</code> 隐藏。命名空间延续到下一个 <code>namespace</code>，<strong>没有 <code>import</code> 语句</strong>。</p>
+
+<h3>3.2 结构体、枚举与模式匹配</h3>
+
+<pre><code>@derive(Copy, Eq, Show)
+pub struct Point { x: i64, y: i64 }
+
+@derive(Copy, Eq)
+pub enum Shape {
+    Circle { r: u64 },
+    Rect { w: u64, h: u64 },
+    Empty,
+}
+
+pub fn area(s: Shape) -&gt; u64 {
+    match s {
+        .Circle(r) =&gt; 3 * r * r,
+        .Rect { w, h } =&gt; w * h,
+        .Empty =&gt; 0,
+    }
+}
+
+pub fn first(x: Option&lt;u64&gt;) -&gt; u64 {
+    let .Some(v) = x else { return 0 }
+    v
+}</code></pre>
+
+<p><code>@derive</code> 让编译器生成方法实现：<code>Copy</code> 标记可按位复制的类型，<code>Eq</code> 提供 <code>==</code>，<code>Show</code> 提供展示，需要比较再加 <code>Ord</code>。<code>match</code> 要求穷尽，支持守卫；类型已知时写 <code>.Some(v)</code>，否则写 <code>Option.Some(v)</code>。</p>
+
+<h3>3.3 条件、循环与带状态循环</h3>
+
+<pre><code>let n: u64 = 0
+let label = if n == 0 { "zero" } else { "no" }   # if 是表达式，有值时长必填
+
+let squares = [x * x for x in 1..=5]             # 推导式，1..=5 含 5
+let xs: Vec&lt;u64&gt; = [1, 2, 3]
+for x in mut xs { x *= 2 }                       # 只读借用 / mut 原地修改 / move 消费
+
+let total = loop (i: u64 = 0, s: u64 = 0) {      # 状态挂在循环头
+    if i &gt; 4 { break s }
+    continue(i + 1, s + i)
+}</code></pre>
+
+<p><code>for x in xs</code> 只读借用，<code>mut xs</code> 原地编辑，<code>move xs</code> 消费；<code>loop (...)</code> 用 <code>continue(下一组状态)</code> 迭代、<code>break 值</code> 返回，不需要手动维护外部变量。</p>
+
+<h2>四、所有权与资源清理</h2>
+
+<h3>4.1 借用、move、view 与 Copy</h3>
+
+<p>每个值只有一个所有者，离开作用域即释放，没有 GC 也没有隐式引用计数。调用点显式告诉编译器参数如何被使用：<code>f(x)</code> 只读借用，<code>f(mut x)</code> 独占可变借用，<code>f(move x)</code> 转移所有权；<code>.clone()</code> 另建一个所有者。视图 <code>view str</code> 是只读窗口，所有者必须比视图活得更久。</p>
+
+<pre><code>pub fn greet(move name: str) -&gt; str {
+    "hi $name"
+}
+let name = "Ada"
+let copy = name.clone()
+name.push("!")
+let msg = greet(move name)
+
+let text = "hello"
+let part: view str = text[0..3]</code></pre>
+
+<p>纯数值字段的结构体加 <code>@derive(Copy)</code> 后，赋值直接按位复制，无需 <code>.clone()</code>。底层内存操作被限制在 <code>std.Unsafe</code>，外部依赖默认拿不到裸指针与宿主访问。</p>
+
+<h3>4.2 defer 与类型化失败</h3>
+
+<pre><code>pub enum TooBig { Limit { n: u64 } }
+
+fn check(n: u64) -&gt; u64 fails { TooBig } {
+    if n &gt; 100 { fail TooBig.Limit(n) } else { n }
+}
+
+let ok = try { check(50)? } catch {
+    TooBig.Limit(n) =&gt; n,
+}
+let bad = check(500) ?? 0
+
+fn save(p: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(p, std.sys.OpenHow.Truncate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "note\n")?
+}</code></pre>
+
+<p>失败类型写在 <code>fails</code>：<code>?</code> 向上传播失败，<code>??</code> 提供默认值，<code>catch</code> 按变体匹配处理。<code>defer</code> 在正常返回、<code>?</code>、<code>fail</code>、<code>break</code>、<code>continue</code> 时按逆序执行；<code>errdefer</code> 只在失败路径执行；trap（不可恢复中止）会跳过两者。</p>
+
+<h2>五、类型化效应：把依赖写进签名</h2>
+
+<p>这是 Blood 最有辨识度的设计。函数用 <code>needs { ... }</code> 声明所需系统服务，用 <code>fails { ... }</code> 声明可能失败的类型；编译器在编译期解析服务调用，<code>main</code> 负责接上真实的宿主层，测试则用 <code>provide</code> 换成内存实现。</p>
+
+<pre><code>fn page_size() -&gt; u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}
+
+test "read the page size from a file" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("page_size.txt", "50\n")?
+        assert page_size() == 50
+    }
+}</code></pre>
+
+<div class="table-scroll"><table>
+<thead><tr><th>关键字</th><th>位置</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>needs</code></td><td>函数签名</td><td>声明所需服务，如 <code>std.sys.Fs</code>、<code>std.sys.Clock</code></td></tr>
+<tr><td><code>fails</code></td><td>函数签名</td><td>声明可能产生的失败类型</td></tr>
+<tr><td><code>provide</code></td><td>调用处 / 测试块</td><td>把服务替换为指定实现（如 <code>MemFs</code>）</td></tr>
+<tr><td><code>?</code> / <code>??</code></td><td>表达式</td><td>传播失败 / 失败时取默认值</td></tr>
+</tbody>
+</table></div>
+
+<p>每个 <code>provide</code> 块都是全新状态，<code>MemFs</code> 的写入不会碰真实磁盘。这种「语言级依赖注入」省掉了 mock 框架，但也有讨论指出它可能带来类似「函数颜色」的约束——调用方签名必须覆盖被调方所需服务的子集。</p>
+
+<h2>六、测试与验证：工具链一等公民</h2>
+
+<h3>6.1 单元测试与属性测试</h3>
+
+<p>测试写在 <code>*_tests.blood</code> 文件或代码内的 <code>test</code> 块中；测试体里的 <code>?</code> 会把失败直接转成测试失败。带 <code>(seed, mut random: std.Tape)</code> 参数的测试即为属性测试，<code>blood test</code> 会扫种子、自动缩减失败输入并打印 <code>--replay</code> 令牌。</p>
+
+<pre><code>fn page_count(rows: u64) -&gt; u64 {
+    (rows + 24) / 25
+}
+
+test "fits" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows) * 25 &gt;= rows
+}</code></pre>
+
+<p>把上式改成有bug的 <code>rows / 25</code>，用 seed 0 运行时 <code>blood test</code> 会把 535 行一路缩减到 1 行，并给出可直接复现的 <code>--replay</code> 命令。属性测试默认在 Blood 的 VM 上执行。</p>
+
+<div class="table-scroll"><table>
+<thead><tr><th>参数</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>-k TEXT</code></td><td>按名称过滤测试</td></tr>
+<tr><td><code>--list</code></td><td>列出匹配的测试</td></tr>
+<tr><td><code>--seed S</code> / <code>--seeds N</code></td><td>运行单个种子 / 扫一段种子范围</td></tr>
+<tr><td><code>--fuzz N</code></td><td>搜索新的生成输入</td></tr>
+<tr><td><code>--replay TOKEN</code></td><td>重放缩减后的失败</td></tr>
+<tr><td><code>--engine vm</code> / <code>--release</code></td><td>在 VM 运行 / 优化构建测试</td></tr>
+</tbody>
+</table></div>
+
+<h3>6.2 模型检查与精化类型</h3>
+
+<p>除属性测试外，<code>verify</code> 库可对有限状态模型穷举所有可达状态，例如验证「气闸内外两扇门不会同时打开」。精化类型用 <code>where</code> 给类型附加约束，让非法值根本无法构造：</p>
+
+<pre><code>type Month = u8 where self &gt;= 1 &amp;&amp; self &lt;= 12
+
+fn quarter(m: Month) -&gt; str {
+    match m {
+        1 | 2 | 3 =&gt; "Q1"
+        4 | 5 | 6 =&gt; "Q2"
+        7 | 8 | 9 =&gt; "Q3"
+        10 | 11 | 12 =&gt; "Q4"
+    }
+}</code></pre>
+
+<p>因为 <code>m</code> 保证落在 1–12，<code>match</code> 不需要兜底分支；编译器还能利用未用的字节值做 niche 优化，让 <code>Option&lt;Month&gt;</code> 只占 1 字节。</p>
+
+<h2>七、结构化并发</h2>
+
+<p><code>scope</code> 等待所有子任务结束才返回；<code>fork</code> 返回必须被 join 或 cancel 的线性 <code>Task</code>；<code>all</code> 汇合各分支成元组，<code>race</code> 取最快结果并取消其余分支，<code>with_timeout</code> 超时后取消并 join 代码块。测试里配上 <code>std.tasks.Tasks.Deterministic</code> 与 <code>std.tasks.SimClock</code>，就能用确定性协程和虚拟时间消除 flaky 测试。</p>
+
+<pre><code>test "the faster replica responds first" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let source = race {
+            { std.tasks.sleep(std.time.millis(40))?; "primary" },
+            { std.tasks.sleep(std.time.millis(10))?; "replica" },
+        }
+        assert source == "replica"
+    }
+}</code></pre>
+
+<div class="table-scroll"><table>
+<thead><tr><th>构件</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td><code>scope</code> / <code>fork</code></td><td>创建作用域与子任务，退出前全部结束</td></tr>
+<tr><td><code>all</code></td><td>并行执行并把各分支结果组成元组</td></tr>
+<tr><td><code>race</code> / <code>race_ok</code></td><td>取首个结果 / 首个成功，取消并等待其余分支</td></tr>
+<tr><td><code>with_timeout</code></td><td>超时取消并抛 <code>std.tasks.Timeout</code></td></tr>
+<tr><td><code>Channel</code> / <code>Mutex</code></td><td>FIFO 通道与内联互斥锁，无堆分配</td></tr>
+</tbody>
+</table></div>
+
+<h2>八、包管理与编译目标</h2>
+
+<h3>8.1 清单、依赖与标准库</h3>
+
+<p><code>package.blood</code> 声明包名、入口和依赖，<code>.Blood</code> 表示取与编译器同版本的一方程包。能力（capabilities）控制包能否访问文件、时钟、网络等宿主服务，用 <code>--caps</code> 收窄。</p>
+
+<pre><code>Package {
+    name: "app"
+    entry: "app.main"
+    deps: [Dep { name: "regex", source: .Blood }]
+}</code></pre>
+
+<pre><code>blood pkg add regex
+blood pkg lock</code></pre>
+
+<div class="table-scroll"><table>
+<thead><tr><th>类别</th><th>内置 / 一方程包</th></tr></thead>
+<tbody>
+<tr><td>基础</td><td><code>std.text</code>、<code>std.bytes</code>、<code>std.num</code>、<code>std.json</code>、<code>std.sys</code></td></tr>
+<tr><td>网络</td><td><code>http</code>、<code>grpc</code>、<code>jsonrpc</code>、<code>tls</code>（未审计）</td></tr>
+<tr><td>数据</td><td><code>sql</code>、<code>bsqlite</code>、<code>pg</code>、<code>redis</code>、<code>kv</code></td></tr>
+<tr><td>格式</td><td><code>csv</code>、<code>toml</code>、<code>yaml</code>、<code>cbor</code>、<code>proto</code></td></tr>
+<tr><td>界面</td><td><code>ui</code>（GPU 原生 UI）、<code>tui</code>、<code>terminal</code></td></tr>
+<tr><td>文本与压缩</td><td><code>regex</code>、<code>diff</code>、<code>std.compress</code>、<code>zip</code></td></tr>
+</tbody>
+</table></div>
+
+<h3>8.2 @derive 与构建产物</h3>
+
+<p><code>@derive</code> 是编译期代码生成入口：<code>@derive(std.Json)</code> 生成 JSON 编解码，<code>@derive(cli.Command)</code> 把结构体字段变成命令行参数，<code>@derive(http.Api)</code> 从一份 <code>service</code> 声明同时生成服务端路由与客户端，<code>@derive(sql.Row)</code> 把查询结果映射到结构体。</p>
+
+<pre><code>@derive(std.Json)
+pub struct User { id: i64, name: str = "Ada" }
+
+test "encodes a user" {
+    let u = User { id: 42 }
+    let text = std.json.encode(u)
+    assert text == "{\"id\":42,\"name\":\"Ada\"}"
+}</code></pre>
+
+<pre><code>blood build app.main -o app
+blood build app.main --target wasm32-unknown-unknown -o app.wasm</code></pre>
+
+<p>默认构建原生可执行文件，入口格式是 <code>&lt;package&gt;.&lt;function&gt;</code>；<code>--emit cdylib</code> / <code>--emit staticlib</code> 构建库。官方称 WASM 基准模块 gzip 后比 Rust 版本小 25%–27%。</p>
+
+<h2>九、上手路线与避坑清单</h2>
+
+<h3>9.1 建议的学习顺序</h3>
+
+<p>先装好并跑通 <code>blood new hello &amp;&amp; blood test &amp;&amp; blood run</code>；然后照着速查表过一遍 <code>let</code> / <code>fn</code> / <code>struct</code> / <code>match</code> 与 <code>if</code> 表达式；接着重点理解 <code>needs</code> + <code>provide</code> 这条主线，它是 Blood 测试体验的核心；最后再玩属性测试、结构化并发和 <code>@derive</code>。随时用 <code>blood guide</code> 查离线卡片，用官方 <code>examples/</code> 对照真实代码。</p>
+
+<h3>9.2 常见坑</h3>
+
+<div class="table-scroll"><table>
+<thead><tr><th>坑</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td>编译报 CPU 指令或 Clang 版本错</td><td>装 Clang 16+；老 CPU 设 <code>BLOOD_CPU=generic</code></td></tr>
+<tr><td>WASM 构建失败</td><td>缺 <code>wasm-ld</code>，安装 LLVM lld 后重试</td></tr>
+<tr><td>把 <code>requires</code>/<code>ensures</code> 当成证明</td><td>它们只是运行时检查，不能替代验证</td></tr>
+<tr><td>想拿生产项目试水</td><td>pre-alpha 无兼容承诺，加密/TLS 未审计，仅限实验</td></tr>
+<tr><td>在 Windows 上按 Linux 流程装</td><td>Windows 仍是实验性支持，需按官方 Windows 引导文档</td></tr>
+<tr><td>试图用 GitHub PR 贡献</td><td>官方目前不接受外部 PR，可提 issue 反馈问题与想法</td></tr>
+<tr><td>找不到标准库用法</td><td><code>blood guide</code> / <code>blood map --sig</code> / <code>blood show --sig</code></td></tr>
+</tbody>
+</table></div>
+
+<p>Blood 最值得学的不是语法本身，而是它把「函数依赖什么、可能怎么失败、如何被验证」直接写进签名和工具链的思路。哪怕暂时不把它用于生产，这套设计也足以给日常工程里的测试与依赖管理提供参照。</p></div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
+
+  <script type="application/json" id="post-data">{"id":20,"title":"Blood 语言入门：安装、语法与测试","excerpt":"从安装与第一个项目讲起，梳理 Blood 的所有权与借用、needs/provide 类型化效应、内建单元与属性测试、结构化并发、@derive 与包管理，并给出 pre-alpha 阶段的避坑清单。","date":"2026-12-25","category":"技术","tags":["Blood","系统编程","编译期所有权","类型化效应","属性测试","结构化并发","WebAssembly"],"cover":null,"content":"\u003cp>Blood 是 Anomaly（OpenCode 团队）在 2026 年 12 月开源的系统编程语言，编译目标是原生机器码和 WebAssembly。它把\u003cstrong>编译期所有权检查、类型化效应、结构化并发和内置测试/验证\u003c/strong>放进同一套工具链：不靠 GC，也不需要手写生命周期参数；函数把依赖的系统服务写进签名，测试时直接替换成内存实现。\u003c/p>\n\u003cp>\u003cstrong>先说清楚现状\u003c/strong>：Blood 处于 early pre-alpha，1.0 之前不承诺向后兼容，所有权检查器有已知缺口，密码学与 TLS 未经审计，官方明确要求不要用于生产。这篇只讲怎么装、怎么写、怎么测，让你在本地把这门语言跑起来并建立正确的心智模型。\u003c/p>\n\n\u003ch2>一、先搞清 Blood 的定位\u003c/h2>\n\n\u003ch3>1.1 它想解决的三个问题\u003c/h3>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>设计点\u003c/th>\u003cth>Blood 的做法\u003c/th>\u003cth>带来的变化\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>内存安全\u003c/td>\u003ctd>编译期所有权检查，无 GC、无 \u003ccode>'a\u003c/code> 生命周期参数\u003c/td>\u003ctd>省掉生命周期标注负担，由编译器推断借用关系\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>副作用管理\u003c/td>\u003ctd>函数签名用 \u003ccode>needs\u003c/code> 声明服务、\u003ccode>fails\u003c/code> 声明失败\u003c/td>\u003ctd>依赖注入提升为语言能力，测试无需 mock 框架\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>正确性验证\u003c/td>\u003ctd>内建属性测试、缩减（shrink）与有限模型检查\u003c/td>\u003ctd>工具链自带 \u003ccode>blood test\u003c/code> 与 \u003ccode>verify\u003c/code> 库\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>迭代速度\u003c/td>\u003ctd>增量检查 + 跳过结果不可能变化的测试\u003c/td>\u003ctd>官方称自家 360 万行代码改一行约 0.2 秒\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>并发\u003c/td>\u003ctd>\u003ccode>scope\u003c/code> / \u003ccode>fork\u003c/code> / \u003ccode>all\u003c/code> / \u003ccode>race\u003c/code>\u003c/td>\u003ctd>作用域返回前等待全部子任务，避免泄漏与孤儿任务\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch3>1.2 和 Rust 的关键差别\u003c/h3>\n\n\u003cp>Blood 常被拿来和 Rust 比较，但两者取向不同：Rust 用借用检查器和显式生命周期建立安全基础；Blood 在此基础上把\u003cstrong>依赖声明、测试与验证\u003c/strong>更深地整合进语言本身。需要特别留意的是，Blood 的 \u003ccode>requires\u003c/code> / \u003ccode>ensures\u003c/code> 是\u003cstrong>运行时契约检查，不是形式化证明\u003c/strong>。\u003c/p>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>维度\u003c/th>\u003cth>Blood\u003c/th>\u003cth>Rust\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>内存模型\u003c/td>\u003ctd>编译期所有权，无 GC、无生命周期参数\u003c/td>\u003ctd>所有权 + 借用 + 显式生命周期标注\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>依赖与副作用\u003c/td>\u003ctd>\u003ccode>needs\u003c/code> / \u003ccode>provide\u003c/code> 语言级服务注入\u003c/td>\u003ctd>Trait / 泛型 / 框架级依赖注入\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>测试\u003c/td>\u003ctd>内建 \u003ccode>test\u003c/code>、属性测试、模型检查\u003c/td>\u003ctd>外部测试框架与生态库\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>契约\u003c/td>\u003ctd>运行时检查，非证明\u003c/td>\u003ctd>无内建契约（外部 crate）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>成熟度\u003c/td>\u003ctd>pre-alpha，无向后兼容承诺\u003c/td>\u003ctd>稳定、生态成熟\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>二、安装与第一个项目\u003c/h2>\n\n\u003ch3>2.1 平台要求\u003c/h3>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>平台\u003c/th>\u003cth>前置条件\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>Linux x86-64\u003c/td>\u003ctd>glibc 2.27+、Clang 16+、Haswell / Zen 或更新 CPU\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Linux arm64\u003c/td>\u003ctd>glibc 2.27+、Clang 16+、Graviton2 / Raspberry Pi 5 或更新\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>macOS 15+ Apple Silicon\u003c/td>\u003ctd>Xcode Command Line Tools\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>Windows 10/11 x86-64\u003c/td>\u003ctd>实验性支持，见官方 Windows 引导文档\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>CPU 较老时设置 \u003ccode>BLOOD_CPU=generic\u003c/code> 再安装；需要编译 WebAssembly 时另装 \u003ccode>wasm-ld\u003c/code>。安装脚本会把编译器与标准库装到 \u003ccode>~/.blood\u003c/code>，不加遥测、不自行检查更新。\u003c/p>\n\n\u003cpre>\u003ccode>curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh\nsh install.sh\nexport PATH=\"$HOME/.blood/bin:$PATH\"   # 写入 ~/.bashrc 或 ~/.zshrc 持久化\n\nblood new hello &amp;&amp; cd hello\nblood test\nblood run\u003c/code>\u003c/pre>\n\n\u003cp>\u003ccode>blood new\u003c/code> 会生成 \u003ccode>package.blood\u003c/code>（包清单）与 \u003ccode>main.blood\u003c/code>（入口）。\u003ccode>blood test\u003c/code> 是日常开发的内循环，\u003ccode>blood run\u003c/code> 构建并运行 \u003ccode>main\u003c/code>。macOS / Linux 下用 \u003ccode>blood update\u003c/code> 升级工具链。\u003c/p>\n\n\u003ch3>2.2 日常命令速查\u003c/h3>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>命令\u003c/th>\u003cth>作用\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>blood test\u003c/code>\u003c/td>\u003ctd>运行测试，跳过结果不可能变化的用例\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood check\u003c/code>\u003c/td>\u003ctd>类型与所有权检查（增量复用结果）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood lint\u003c/code>\u003c/td>\u003ctd>静态检查，\u003ccode>--fix\u003c/code> 自动修复\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood run\u003c/code>\u003c/td>\u003ctd>构建并运行入口\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood build\u003c/code>\u003c/td>\u003ctd>构建原生二进制，\u003ccode>--target wasm32-unknown-unknown\u003c/code> 构建 WASM\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood guide\u003c/code>\u003c/td>\u003ctd>离线参考卡片，不用联网查文档\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood map --sig\u003c/code> / \u003ccode>blood show --sig\u003c/code>\u003c/td>\u003ctd>按签名检索符号 / 查看单个符号\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>blood pkg add\u003c/code> / \u003ccode>blood pkg lock\u003c/code>\u003c/td>\u003ctd>添加包依赖 / 锁定清单\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>推荐节奏：改完先 \u003ccode>blood test\u003c/code>，收尾用 \u003ccode>blood check\u003c/code> 与 \u003ccode>blood lint\u003c/code>。查标准库符号优先用 \u003ccode>blood guide\u003c/code> 和 \u003ccode>blood map --sig\u003c/code>，比翻文档快。\u003c/p>\n\n\u003ch2>三、语言基础：从变量到控制流\u003c/h2>\n\n\u003ch3>3.1 绑定、字符串与函数\u003c/h3>\n\n\u003cpre>\u003ccode>let count: u64 = 3\nlet ratio: f64 = 0.5\nlet name = \"Ada\"\nlet text = \"hi $name (${count + 1})\"   # 支持 $var 与 ${expr} 插值\nlet xs: Vec&lt;u64&gt; = [1, 2, 3]\nlet found: Option&lt;u64&gt; = .Some(7)\n\npub struct Point { x: i64, y: i64 }\n\npub fn Point.norm2(p: Point) -&gt; i64 {   # 首参为类型即定义方法\n    p.x * p.x + p.y * p.y\n}\nlet p = Point { x: 3, y: 4 }\np.norm2()\u003c/code>\u003c/pre>\n\n\u003cp>\u003ccode>let\u003c/code> 默认可变，类型能推断时可不标注。\u003ccode>pub\u003c/code> 导出项与字段，\u003ccode>priv\u003c/code> 隐藏。命名空间延续到下一个 \u003ccode>namespace\u003c/code>，\u003cstrong>没有 \u003ccode>import\u003c/code> 语句\u003c/strong>。\u003c/p>\n\n\u003ch3>3.2 结构体、枚举与模式匹配\u003c/h3>\n\n\u003cpre>\u003ccode>@derive(Copy, Eq, Show)\npub struct Point { x: i64, y: i64 }\n\n@derive(Copy, Eq)\npub enum Shape {\n    Circle { r: u64 },\n    Rect { w: u64, h: u64 },\n    Empty,\n}\n\npub fn area(s: Shape) -&gt; u64 {\n    match s {\n        .Circle(r) =&gt; 3 * r * r,\n        .Rect { w, h } =&gt; w * h,\n        .Empty =&gt; 0,\n    }\n}\n\npub fn first(x: Option&lt;u64&gt;) -&gt; u64 {\n    let .Some(v) = x else { return 0 }\n    v\n}\u003c/code>\u003c/pre>\n\n\u003cp>\u003ccode>@derive\u003c/code> 让编译器生成方法实现：\u003ccode>Copy\u003c/code> 标记可按位复制的类型，\u003ccode>Eq\u003c/code> 提供 \u003ccode>==\u003c/code>，\u003ccode>Show\u003c/code> 提供展示，需要比较再加 \u003ccode>Ord\u003c/code>。\u003ccode>match\u003c/code> 要求穷尽，支持守卫；类型已知时写 \u003ccode>.Some(v)\u003c/code>，否则写 \u003ccode>Option.Some(v)\u003c/code>。\u003c/p>\n\n\u003ch3>3.3 条件、循环与带状态循环\u003c/h3>\n\n\u003cpre>\u003ccode>let n: u64 = 0\nlet label = if n == 0 { \"zero\" } else { \"no\" }   # if 是表达式，有值时长必填\n\nlet squares = [x * x for x in 1..=5]             # 推导式，1..=5 含 5\nlet xs: Vec&lt;u64&gt; = [1, 2, 3]\nfor x in mut xs { x *= 2 }                       # 只读借用 / mut 原地修改 / move 消费\n\nlet total = loop (i: u64 = 0, s: u64 = 0) {      # 状态挂在循环头\n    if i &gt; 4 { break s }\n    continue(i + 1, s + i)\n}\u003c/code>\u003c/pre>\n\n\u003cp>\u003ccode>for x in xs\u003c/code> 只读借用，\u003ccode>mut xs\u003c/code> 原地编辑，\u003ccode>move xs\u003c/code> 消费；\u003ccode>loop (...)\u003c/code> 用 \u003ccode>continue(下一组状态)\u003c/code> 迭代、\u003ccode>break 值\u003c/code> 返回，不需要手动维护外部变量。\u003c/p>\n\n\u003ch2>四、所有权与资源清理\u003c/h2>\n\n\u003ch3>4.1 借用、move、view 与 Copy\u003c/h3>\n\n\u003cp>每个值只有一个所有者，离开作用域即释放，没有 GC 也没有隐式引用计数。调用点显式告诉编译器参数如何被使用：\u003ccode>f(x)\u003c/code> 只读借用，\u003ccode>f(mut x)\u003c/code> 独占可变借用，\u003ccode>f(move x)\u003c/code> 转移所有权；\u003ccode>.clone()\u003c/code> 另建一个所有者。视图 \u003ccode>view str\u003c/code> 是只读窗口，所有者必须比视图活得更久。\u003c/p>\n\n\u003cpre>\u003ccode>pub fn greet(move name: str) -&gt; str {\n    \"hi $name\"\n}\nlet name = \"Ada\"\nlet copy = name.clone()\nname.push(\"!\")\nlet msg = greet(move name)\n\nlet text = \"hello\"\nlet part: view str = text[0..3]\u003c/code>\u003c/pre>\n\n\u003cp>纯数值字段的结构体加 \u003ccode>@derive(Copy)\u003c/code> 后，赋值直接按位复制，无需 \u003ccode>.clone()\u003c/code>。底层内存操作被限制在 \u003ccode>std.Unsafe\u003c/code>，外部依赖默认拿不到裸指针与宿主访问。\u003c/p>\n\n\u003ch3>4.2 defer 与类型化失败\u003c/h3>\n\n\u003cpre>\u003ccode>pub enum TooBig { Limit { n: u64 } }\n\nfn check(n: u64) -&gt; u64 fails { TooBig } {\n    if n &gt; 100 { fail TooBig.Limit(n) } else { n }\n}\n\nlet ok = try { check(50)? } catch {\n    TooBig.Limit(n) =&gt; n,\n}\nlet bad = check(500) ?? 0\n\nfn save(p: str) needs { std.sys.Fs } fails { std.sys.IoError } {\n    let fd = std.sys.Fs.open(p, std.sys.OpenHow.Truncate)?\n    defer std.sys.Fs.close_quiet(move fd)\n    std.sys.Fs.write_all(fd, \"note\\n\")?\n}\u003c/code>\u003c/pre>\n\n\u003cp>失败类型写在 \u003ccode>fails\u003c/code>：\u003ccode>?\u003c/code> 向上传播失败，\u003ccode>??\u003c/code> 提供默认值，\u003ccode>catch\u003c/code> 按变体匹配处理。\u003ccode>defer\u003c/code> 在正常返回、\u003ccode>?\u003c/code>、\u003ccode>fail\u003c/code>、\u003ccode>break\u003c/code>、\u003ccode>continue\u003c/code> 时按逆序执行；\u003ccode>errdefer\u003c/code> 只在失败路径执行；trap（不可恢复中止）会跳过两者。\u003c/p>\n\n\u003ch2>五、类型化效应：把依赖写进签名\u003c/h2>\n\n\u003cp>这是 Blood 最有辨识度的设计。函数用 \u003ccode>needs { ... }\u003c/code> 声明所需系统服务，用 \u003ccode>fails { ... }\u003c/code> 声明可能失败的类型；编译器在编译期解析服务调用，\u003ccode>main\u003c/code> 负责接上真实的宿主层，测试则用 \u003ccode>provide\u003c/code> 换成内存实现。\u003c/p>\n\n\u003cpre>\u003ccode>fn page_size() -&gt; u64 needs { std.sys.Fs } {\n    let text = std.sys.Fs.read_text(\"page_size.txt\") ?? \"\"\n    std.num.parse_u64(text.trim()) ?? 25\n}\n\ntest \"read the page size from a file\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"page_size.txt\", \"50\\n\")?\n        assert page_size() == 50\n    }\n}\u003c/code>\u003c/pre>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>关键字\u003c/th>\u003cth>位置\u003c/th>\u003cth>作用\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>needs\u003c/code>\u003c/td>\u003ctd>函数签名\u003c/td>\u003ctd>声明所需服务，如 \u003ccode>std.sys.Fs\u003c/code>、\u003ccode>std.sys.Clock\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>fails\u003c/code>\u003c/td>\u003ctd>函数签名\u003c/td>\u003ctd>声明可能产生的失败类型\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>provide\u003c/code>\u003c/td>\u003ctd>调用处 / 测试块\u003c/td>\u003ctd>把服务替换为指定实现（如 \u003ccode>MemFs\u003c/code>）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>?\u003c/code> / \u003ccode>??\u003c/code>\u003c/td>\u003ctd>表达式\u003c/td>\u003ctd>传播失败 / 失败时取默认值\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>每个 \u003ccode>provide\u003c/code> 块都是全新状态，\u003ccode>MemFs\u003c/code> 的写入不会碰真实磁盘。这种「语言级依赖注入」省掉了 mock 框架，但也有讨论指出它可能带来类似「函数颜色」的约束——调用方签名必须覆盖被调方所需服务的子集。\u003c/p>\n\n\u003ch2>六、测试与验证：工具链一等公民\u003c/h2>\n\n\u003ch3>6.1 单元测试与属性测试\u003c/h3>\n\n\u003cp>测试写在 \u003ccode>*_tests.blood\u003c/code> 文件或代码内的 \u003ccode>test\u003c/code> 块中；测试体里的 \u003ccode>?\u003c/code> 会把失败直接转成测试失败。带 \u003ccode>(seed, mut random: std.Tape)\u003c/code> 参数的测试即为属性测试，\u003ccode>blood test\u003c/code> 会扫种子、自动缩减失败输入并打印 \u003ccode>--replay\u003c/code> 令牌。\u003c/p>\n\n\u003cpre>\u003ccode>fn page_count(rows: u64) -&gt; u64 {\n    (rows + 24) / 25\n}\n\ntest \"fits\" (seed: u64, mut random: std.Tape) {\n    let rows = random.pick(1000)\n    assert page_count(rows) * 25 &gt;= rows\n}\u003c/code>\u003c/pre>\n\n\u003cp>把上式改成有bug的 \u003ccode>rows / 25\u003c/code>，用 seed 0 运行时 \u003ccode>blood test\u003c/code> 会把 535 行一路缩减到 1 行，并给出可直接复现的 \u003ccode>--replay\u003c/code> 命令。属性测试默认在 Blood 的 VM 上执行。\u003c/p>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>参数\u003c/th>\u003cth>作用\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>-k TEXT\u003c/code>\u003c/td>\u003ctd>按名称过滤测试\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>--list\u003c/code>\u003c/td>\u003ctd>列出匹配的测试\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>--seed S\u003c/code> / \u003ccode>--seeds N\u003c/code>\u003c/td>\u003ctd>运行单个种子 / 扫一段种子范围\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>--fuzz N\u003c/code>\u003c/td>\u003ctd>搜索新的生成输入\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>--replay TOKEN\u003c/code>\u003c/td>\u003ctd>重放缩减后的失败\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>--engine vm\u003c/code> / \u003ccode>--release\u003c/code>\u003c/td>\u003ctd>在 VM 运行 / 优化构建测试\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch3>6.2 模型检查与精化类型\u003c/h3>\n\n\u003cp>除属性测试外，\u003ccode>verify\u003c/code> 库可对有限状态模型穷举所有可达状态，例如验证「气闸内外两扇门不会同时打开」。精化类型用 \u003ccode>where\u003c/code> 给类型附加约束，让非法值根本无法构造：\u003c/p>\n\n\u003cpre>\u003ccode>type Month = u8 where self &gt;= 1 &amp;&amp; self &lt;= 12\n\nfn quarter(m: Month) -&gt; str {\n    match m {\n        1 | 2 | 3 =&gt; \"Q1\"\n        4 | 5 | 6 =&gt; \"Q2\"\n        7 | 8 | 9 =&gt; \"Q3\"\n        10 | 11 | 12 =&gt; \"Q4\"\n    }\n}\u003c/code>\u003c/pre>\n\n\u003cp>因为 \u003ccode>m\u003c/code> 保证落在 1–12，\u003ccode>match\u003c/code> 不需要兜底分支；编译器还能利用未用的字节值做 niche 优化，让 \u003ccode>Option&lt;Month&gt;\u003c/code> 只占 1 字节。\u003c/p>\n\n\u003ch2>七、结构化并发\u003c/h2>\n\n\u003cp>\u003ccode>scope\u003c/code> 等待所有子任务结束才返回；\u003ccode>fork\u003c/code> 返回必须被 join 或 cancel 的线性 \u003ccode>Task\u003c/code>；\u003ccode>all\u003c/code> 汇合各分支成元组，\u003ccode>race\u003c/code> 取最快结果并取消其余分支，\u003ccode>with_timeout\u003c/code> 超时后取消并 join 代码块。测试里配上 \u003ccode>std.tasks.Tasks.Deterministic\u003c/code> 与 \u003ccode>std.tasks.SimClock\u003c/code>，就能用确定性协程和虚拟时间消除 flaky 测试。\u003c/p>\n\n\u003cpre>\u003ccode>test \"the faster replica responds first\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let source = race {\n            { std.tasks.sleep(std.time.millis(40))?; \"primary\" },\n            { std.tasks.sleep(std.time.millis(10))?; \"replica\" },\n        }\n        assert source == \"replica\"\n    }\n}\u003c/code>\u003c/pre>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>构件\u003c/th>\u003cth>行为\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>scope\u003c/code> / \u003ccode>fork\u003c/code>\u003c/td>\u003ctd>创建作用域与子任务，退出前全部结束\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>all\u003c/code>\u003c/td>\u003ctd>并行执行并把各分支结果组成元组\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>race\u003c/code> / \u003ccode>race_ok\u003c/code>\u003c/td>\u003ctd>取首个结果 / 首个成功，取消并等待其余分支\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>with_timeout\u003c/code>\u003c/td>\u003ctd>超时取消并抛 \u003ccode>std.tasks.Timeout\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>Channel\u003c/code> / \u003ccode>Mutex\u003c/code>\u003c/td>\u003ctd>FIFO 通道与内联互斥锁，无堆分配\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>八、包管理与编译目标\u003c/h2>\n\n\u003ch3>8.1 清单、依赖与标准库\u003c/h3>\n\n\u003cp>\u003ccode>package.blood\u003c/code> 声明包名、入口和依赖，\u003ccode>.Blood\u003c/code> 表示取与编译器同版本的一方程包。能力（capabilities）控制包能否访问文件、时钟、网络等宿主服务，用 \u003ccode>--caps\u003c/code> 收窄。\u003c/p>\n\n\u003cpre>\u003ccode>Package {\n    name: \"app\"\n    entry: \"app.main\"\n    deps: [Dep { name: \"regex\", source: .Blood }]\n}\u003c/code>\u003c/pre>\n\n\u003cpre>\u003ccode>blood pkg add regex\nblood pkg lock\u003c/code>\u003c/pre>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>类别\u003c/th>\u003cth>内置 / 一方程包\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>基础\u003c/td>\u003ctd>\u003ccode>std.text\u003c/code>、\u003ccode>std.bytes\u003c/code>、\u003ccode>std.num\u003c/code>、\u003ccode>std.json\u003c/code>、\u003ccode>std.sys\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>网络\u003c/td>\u003ctd>\u003ccode>http\u003c/code>、\u003ccode>grpc\u003c/code>、\u003ccode>jsonrpc\u003c/code>、\u003ccode>tls\u003c/code>（未审计）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>数据\u003c/td>\u003ctd>\u003ccode>sql\u003c/code>、\u003ccode>bsqlite\u003c/code>、\u003ccode>pg\u003c/code>、\u003ccode>redis\u003c/code>、\u003ccode>kv\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>格式\u003c/td>\u003ctd>\u003ccode>csv\u003c/code>、\u003ccode>toml\u003c/code>、\u003ccode>yaml\u003c/code>、\u003ccode>cbor\u003c/code>、\u003ccode>proto\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>界面\u003c/td>\u003ctd>\u003ccode>ui\u003c/code>（GPU 原生 UI）、\u003ccode>tui\u003c/code>、\u003ccode>terminal\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>文本与压缩\u003c/td>\u003ctd>\u003ccode>regex\u003c/code>、\u003ccode>diff\u003c/code>、\u003ccode>std.compress\u003c/code>、\u003ccode>zip\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch3>8.2 @derive 与构建产物\u003c/h3>\n\n\u003cp>\u003ccode>@derive\u003c/code> 是编译期代码生成入口：\u003ccode>@derive(std.Json)\u003c/code> 生成 JSON 编解码，\u003ccode>@derive(cli.Command)\u003c/code> 把结构体字段变成命令行参数，\u003ccode>@derive(http.Api)\u003c/code> 从一份 \u003ccode>service\u003c/code> 声明同时生成服务端路由与客户端，\u003ccode>@derive(sql.Row)\u003c/code> 把查询结果映射到结构体。\u003c/p>\n\n\u003cpre>\u003ccode>@derive(std.Json)\npub struct User { id: i64, name: str = \"Ada\" }\n\ntest \"encodes a user\" {\n    let u = User { id: 42 }\n    let text = std.json.encode(u)\n    assert text == \"{\\\"id\\\":42,\\\"name\\\":\\\"Ada\\\"}\"\n}\u003c/code>\u003c/pre>\n\n\u003cpre>\u003ccode>blood build app.main -o app\nblood build app.main --target wasm32-unknown-unknown -o app.wasm\u003c/code>\u003c/pre>\n\n\u003cp>默认构建原生可执行文件，入口格式是 \u003ccode>&lt;package&gt;.&lt;function&gt;\u003c/code>；\u003ccode>--emit cdylib\u003c/code> / \u003ccode>--emit staticlib\u003c/code> 构建库。官方称 WASM 基准模块 gzip 后比 Rust 版本小 25%–27%。\u003c/p>\n\n\u003ch2>九、上手路线与避坑清单\u003c/h2>\n\n\u003ch3>9.1 建议的学习顺序\u003c/h3>\n\n\u003cp>先装好并跑通 \u003ccode>blood new hello &amp;&amp; blood test &amp;&amp; blood run\u003c/code>；然后照着速查表过一遍 \u003ccode>let\u003c/code> / \u003ccode>fn\u003c/code> / \u003ccode>struct\u003c/code> / \u003ccode>match\u003c/code> 与 \u003ccode>if\u003c/code> 表达式；接着重点理解 \u003ccode>needs\u003c/code> + \u003ccode>provide\u003c/code> 这条主线，它是 Blood 测试体验的核心；最后再玩属性测试、结构化并发和 \u003ccode>@derive\u003c/code>。随时用 \u003ccode>blood guide\u003c/code> 查离线卡片，用官方 \u003ccode>examples/\u003c/code> 对照真实代码。\u003c/p>\n\n\u003ch3>9.2 常见坑\u003c/h3>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>坑\u003c/th>\u003cth>处置\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>编译报 CPU 指令或 Clang 版本错\u003c/td>\u003ctd>装 Clang 16+；老 CPU 设 \u003ccode>BLOOD_CPU=generic\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>WASM 构建失败\u003c/td>\u003ctd>缺 \u003ccode>wasm-ld\u003c/code>，安装 LLVM lld 后重试\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>把 \u003ccode>requires\u003c/code>/\u003ccode>ensures\u003c/code> 当成证明\u003c/td>\u003ctd>它们只是运行时检查，不能替代验证\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>想拿生产项目试水\u003c/td>\u003ctd>pre-alpha 无兼容承诺，加密/TLS 未审计，仅限实验\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>在 Windows 上按 Linux 流程装\u003c/td>\u003ctd>Windows 仍是实验性支持，需按官方 Windows 引导文档\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>试图用 GitHub PR 贡献\u003c/td>\u003ctd>官方目前不接受外部 PR，可提 issue 反馈问题与想法\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>找不到标准库用法\u003c/td>\u003ctd>\u003ccode>blood guide\u003c/code> / \u003ccode>blood map --sig\u003c/code> / \u003ccode>blood show --sig\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>Blood 最值得学的不是语法本身，而是它把「函数依赖什么、可能怎么失败、如何被验证」直接写进签名和工具链的思路。哪怕暂时不把它用于生产，这套设计也足以给日常工程里的测试与依赖管理提供参照。\u003c/p>"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 6.5 18 12 8 17.5Z"/>
+    </svg>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9 7v10M15 7v10"/>
+    </svg>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M12 4a8 8 0 1 1-8 8"/>
+    </svg>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M7 7l10 10M17 7 7 17"/>
+    </svg>
+  </button>
+  <span id="musicStatus" class="visually-hidden" aria-live="polite"></span>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="metadata"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>
