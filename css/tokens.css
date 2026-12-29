@@ -20,12 +20,12 @@
   --color-paper: #FBFAF8;
   --color-ink: #17171A;
   --color-ink-2: #57575B;
-  --color-muted: #707076;
+  --color-muted: #636367;
   --color-rule: oklch(0 0 0 / 0.14);
   --color-rule-strong: oklch(0 0 0 / 0.56);
   --color-rule-2: oklch(0 0 0 / 0.56);
   --color-code-bg: #F1F0EB;
-  --color-code-chip: #E4E3DD;
+  --color-code-chip: #E4E3E0;
   --color-code-rule: oklch(0 0 0 / 0.16);
   --color-code-ink: #2C2C30;
   /* 无彩色强调色：链接靠下划线与反色区分 */
@@ -57,12 +57,12 @@
   --color-paper: #111113;
   --color-ink: #EDEDEA;
   --color-ink-2: #A6A6A3;
-  --color-muted: #828284;
+  --color-muted: #949497;
   --color-rule: oklch(100% 0 0 / 0.14);
   --color-rule-strong: oklch(100% 0 0 / 0.48);
   --color-rule-2: oklch(100% 0 0 / 0.48);
   --color-code-bg: #202024;
-  --color-code-chip: #2C2C31;
+  --color-code-chip: #2C2C2E;
   --color-code-rule: oklch(100% 0 0 / 0.16);
   --color-code-ink: #D8D8D4;
   --color-accent: #EDEDEA;

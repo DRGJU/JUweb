@@ -56,7 +56,7 @@
 .float-btn.is-hover { background: var(--float-btn-bg-hover); border-color: var(--float-btn-border-hover); color: var(--color-ink); }
 
 .float-btn:focus-visible,
-.float-btn.is-focus { outline: 1px solid var(--color-focus); outline-offset: var(--space-2xs); }
+.float-btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 .float-btn:active,
 .float-btn.is-active { transform: translateY(1px); }
@@ -120,9 +120,9 @@
 }
 
 @media (max-width: 40rem) {
-  .float-slot--music { left: var(--space-md); bottom: var(--space-md); width: 2.5rem; height: 2.5rem; }
+  .float-slot--music { left: var(--space-md); bottom: var(--space-md); width: 2.75rem; height: 2.75rem; }
   .float-btn--top { right: var(--space-md); bottom: var(--space-md); }
-  .float-btn { width: 2.5rem; height: 2.5rem; }
+  .float-btn { width: 2.75rem; height: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .float-btn, .float-btn > svg { transition: none; }

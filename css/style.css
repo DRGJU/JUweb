@@ -93,9 +93,9 @@
 .entry__title-sub { font-weight: 400; color: var(--color-muted); }
 .entry__title-sub::before { content: "："; color: var(--color-rule-strong); margin-right: 0.15em; }
 .entry__excerpt {
-  margin-top: var(--space-xs);
-  font-size: var(--text-md);
-  line-height: 1.6;
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.75;
   color: var(--color-ink-2);
 }
 
@@ -156,7 +156,7 @@
     padding: var(--space-2xs);
     border-radius: 999px;
     background: var(--color-paper);
-    box-shadow: 0 0 0 var(--rule-hair) var(--color-rule);
+    border: 1px solid var(--color-rule);
   }
   .float-pager__arrow { width: 2.5rem; height: 2.5rem; }
 }
@@ -270,15 +270,15 @@
   line-height: 1.8;
   font-size: 1.0625rem;
 }
-.post__body h2 { margin-top: 56px; margin-bottom: 20px; font-size: 1.5rem; line-height: 1.4; }
-.post__body h3 { margin-top: 36px; margin-bottom: var(--space-sm); font-size: 1.1875rem; line-height: 1.45; }
-.post__body h4 { margin-top: 28px; margin-bottom: var(--space-xs); font-size: 1.0625rem; line-height: 1.45; font-weight: 500; }
+.post__body h2 { max-width: none; margin-top: 64px; margin-bottom: 24px; font-size: 1.5rem; line-height: 1.4; }
+.post__body h3 { margin-top: 32px; margin-bottom: 12px; font-size: 1.1875rem; line-height: 1.45; font-weight: 500; }
+.post__body h4 { margin-top: 28px; margin-bottom: 8px; font-size: 1.125rem; line-height: 1.45; font-weight: 500; }
 .post__body p { margin-bottom: var(--space-l); }
 .post__body a { text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 0.2em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .post__body a:hover { text-decoration-color: currentColor; }
 .post__body strong { font-weight: 500; }
 .post__body ul, .post__body ol { padding-left: var(--space-lg); margin-bottom: var(--space-l); }
-.post__body li { margin-bottom: 6px; }
+.post__body li { margin-bottom: 8px; }
 .post__body figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.9em; }
 .post__body :not(pre) > code {
@@ -365,15 +365,15 @@
   padding: 12px 16px;
   text-align: left;
   vertical-align: top;
-  border-bottom: var(--rule-hair) solid oklch(0 0 0 / 0.12);
+  border-bottom: var(--rule-hair) solid oklch(0 0 0 / 0.24);
   overflow-wrap: break-word;
 }
 [data-theme="dark"] .post__body th, [data-theme="dark"] .post__body td {
-  border-bottom: var(--rule-hair) solid oklch(100% 0 0 / 0.16);
+  border-bottom: var(--rule-hair) solid oklch(100% 0 0 / 0.28);
 }
 .post__body thead th { border-bottom: var(--rule-hair) solid var(--color-rule-strong); font-weight: 500; color: var(--color-ink); }
 /* 首列是行标签，给弹性宽度，避免中文标签被挤成竖排 */
-.post__body th:first-child, .post__body td:first-child { width: clamp(6.5rem, 14%, 8.5rem); min-width: 6.5rem; }
+.post__body th:first-child, .post__body td:first-child { width: clamp(5.5rem, 14%, 8.5rem); min-width: 5.5rem; }
 .post__body tbody tr:last-child td { border-bottom: var(--rule-hair) solid var(--color-rule-strong); }
 [data-theme="dark"] .post__body thead th,
 [data-theme="dark"] .post__body tbody tr:last-child td { border-bottom: var(--rule-hair) solid var(--color-rule-strong); }
@@ -387,12 +387,13 @@
 .post-toc {
   position: fixed;
   right: var(--edge);
-  bottom: calc(var(--edge) + 4.25rem);
+  bottom: calc(var(--edge) + 6.75rem);
   width: min(17rem, calc(100vw - 2 * var(--edge)));
   max-height: min(60vh, 30rem);
   overflow-y: auto;
-  /* 底部留白避开右下角反色目录按钮，避免末条被遮挡 */
-  padding: var(--space-md) var(--space-lg) 56px;
+  overscroll-behavior: contain;
+  /* 面板整体悬浮在目录按钮上方，底部留白保证末条与按钮净空 24px */
+  padding: var(--space-md) var(--space-lg) 16px;
   background: var(--color-paper);
   border: var(--rule-hair) solid var(--color-rule-strong);
   font-family: var(--font-outlier);
@@ -437,6 +438,17 @@
 .post-toc a:hover { color: var(--color-ink); border-left-color: var(--color-rule-strong); }
 .post-toc a.is-active { color: var(--color-ink); border-left: 2px solid var(--color-rule-strong); }
 .post-toc a.post-toc__sub { padding-left: 20px; }
+
+/* 中小屏弹窗目录：13px / 1.6、链接 36.8px 命中区、激活项加字重作为非颜色线索 */
+@media (max-width: 87.5rem) {
+  .post-toc { font-size: 0.8125rem; line-height: 1.6; }
+  .post-toc a { padding: 8px 0 8px 10px; }
+  .post-toc a.is-active { font-weight: 600; }
+}
+/* 移动端与粗指针：目录链接扩到 44.8px 命中区；宽屏常驻栏保持 5px 节奏 */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 87.5rem) {
+  .post-toc a { padding-block: 12px; }
+}
 
 /* 悬浮触发按钮：只在中小屏出现，固定在回顶按钮上方 */
 .toc-toggle {
@@ -525,12 +537,31 @@
   .post__title { text-wrap: normal; }
   .post__subtitle { font-size: var(--text-md); }
   .post__body th, .post__body td { padding: var(--space-xs) var(--space-sm); }
-  /* 移动端回顶按钮下移，悬浮目录做对应调整 */
+  /* 移动端回顶按钮下移，悬浮目录同步上移，与目录按钮留 8px 净空 */
   .toc-toggle { right: var(--space-md); bottom: calc(var(--space-md) + 3.5rem); }
-  .post-toc { right: var(--space-md); bottom: calc(var(--space-md) + 4.25rem); }
+  .post-toc { right: var(--space-md); bottom: calc(var(--space-md) + 6.75rem); }
+}
+/* 触控命中区：padding 扩区 + 等量负 margin 抵消，视觉位置不变；
+   13px 文本行高 22.1px，需 12px 上下扩区才稳定达到 ≥44px 命中区 */
+@media (max-width: 40rem), (pointer: coarse) {
+  .entry__title a { padding-block: 10px; margin-block: -10px; }
+  .brand__theme { padding: 12px 12px; margin: -12px -12px; }
+  .post__back { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .pagination a { padding-block: 12px; margin-block: -12px; }
 }
 @media (max-width: 40rem) {
   .site-footer { flex-direction: column; gap: var(--space-xs); }
+  /* 窄屏标题仅收 h2 字号，间距与桌面一致，h3/h4 保持 19/18px 阶梯 */
+  .post__body h2 { font-size: 1.375rem; }
+  /* 右侧 80px 避开复制按钮，保证首行代码不被遮挡 */
+  .post__body pre { font-size: 13px; line-height: 1.7; padding: 16px 80px 16px 16px; overscroll-behavior-x: contain; }
+  .post__body .code-block pre { padding-right: 5rem; }
+  .code-copy { top: 8px; right: 8px; min-width: 3.75rem; min-height: 44px; padding: 8px 10px; }
+  .post__body .table-scroll { overscroll-behavior-x: contain; }
+  .post-toc { overscroll-behavior: contain; }
+  /* 悬浮控件 44px 同轴，翻页器与回顶按钮留 16px 间隙 */
+  .float-pager { right: var(--space-md); bottom: calc(var(--space-md) + 3.75rem); }
+  .float-pager__arrow { width: 2.75rem; height: 2.75rem; }
 }
 /* 尊重减少动态效果偏好 */
 @media (prefers-reduced-motion: reduce) {

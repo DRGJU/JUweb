@@ -50,6 +50,9 @@ async function softNavigate(url, { push = true } = {}) {
     // 新 body 的主题切换按钮是全新节点，需重新绑定
     initTheme();
 
+    // 文章页的目录与代码块复制按钮由 post.js 渐进增强生成，软导航需按需加载
+    if (doc.querySelector('main.post')) await import('./post.js');
+
     // 控件节点被保留，但 #notice 是全新节点；让控件重断言当前态。
     document.dispatchEvent(new Event('juweb:navigated'));
 
@@ -58,6 +61,12 @@ async function softNavigate(url, { push = true } = {}) {
     if (canonical) {
       const c = document.querySelector('link[rel="canonical"]');
       if (c) c.setAttribute('href', canonical.getAttribute('href'));
+    }
+    // <head> 不替换，需同步图标相对路径，避免软导航后 /posts/favicon.svg 404
+    const icon = doc.querySelector('link[rel="icon"]');
+    if (icon) {
+      const currentIcon = document.querySelector('link[rel="icon"]');
+      if (currentIcon) currentIcon.setAttribute('href', new URL(icon.getAttribute('href'), url).href);
     }
 
     if (push) history.pushState({ soft: true }, '', url);
@@ -80,6 +89,7 @@ async function softNavigate(url, { push = true } = {}) {
 }
 
 export function initRouter() {
+  globalThis[Symbol.for('juweb.shellReady')] = true;
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a');

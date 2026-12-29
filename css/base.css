@@ -28,6 +28,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 hr { border: 0; border-top: var(--rule-hair) solid var(--color-rule); margin: 0; }
 .num, .figure, td.num { font-variant-numeric: tabular-nums; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 仅跳转链接这类可聚焦元素在键盘聚焦时显形；#notice 等 live region 不可聚焦，不受影响 */
+a.visually-hidden:focus-visible {
+  position: fixed;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: nowrap;
+  z-index: var(--z-tooltip);
+  padding: 10px 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 @media (max-width: 60rem) { :root { --section-gap-s: 72px; --section-gap: 88px; --section-gap-l: 112px; } }
-@media (max-width: 40rem) { :root { --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 80px; --edge: 18px; } }
+@media (max-width: 40rem) { :root { --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 80px; --edge: 20px; } }
 @media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
