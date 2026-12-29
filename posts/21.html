@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nmcli 配置网卡：新建连接、改地址与手动上线 | DRGJU</title>
+  <meta name="description" content="以「连接配置 + 激活」模型为主线，给出查看状态、新建有线连接、修改 IP/DNS/路由、手动重新上线网卡的完整命令，并覆盖 Wi-Fi、双网卡优先级、unmanaged 设备与排障表。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="nmcli 配置网卡：新建连接、改地址与手动上线">
+  <meta property="og:description" content="以「连接配置 + 激活」模型为主线，给出查看状态、新建有线连接、修改 IP/DNS/路由、手动重新上线网卡的完整命令，并覆盖 Wi-Fi、双网卡优先级、unmanaged 设备与排障表。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/21.html">
+  <meta property="article:published_time" content="2026-12-29">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/21.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <button id="tocToggle" class="toc-toggle" type="button"
+          aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+  </button>
+  <div id="tocBackdrop" class="toc-backdrop" hidden></div>
+  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">21</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-29">2026-12-29</time>
+            </div>
+            <h1 id="postTitle" class="post__title">nmcli 配置网卡</h1>
+            <p id="postSubtitle" class="post__subtitle">新建连接、改地址与手动上线</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">nmcli</span><span class="post__tag">NetworkManager</span><span class="post__tag">Linux</span><span class="post__tag">网卡配置</span><span class="post__tag">静态 IP</span><span class="post__tag">网络排障</span></div>
+          </div>
+        </div>
+      </header>
+      <div id="postContent" class="post__body" tabindex="-1"><p>nmcli 是 NetworkManager 的命令行客户端。记住一条模型就够了：<strong>连接（connection）是配置档案，设备（device）才是真实网卡</strong>；改配置不会立刻生效，必须把连接激活到设备上（<code>up</code>）。</p>
+
+<h2>一、先看状态</h2>
+
+<pre><code class="language-bash">nmcli general status                       # NetworkManager 总体状态
+nmcli device status                        # 设备、类型、状态、当前连接
+nmcli con show --active                    # 已激活的连接
+nmcli con show                             # 全部连接配置
+nmcli -f GENERAL.DEVICE,GENERAL.STATE,GENERAL.CONNECTION,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS device show enp2s0</code></pre>
+
+<div class="table-scroll"><table>
+<thead><tr><th>设备状态</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td><code>connected</code></td><td>已连上某条连接</td></tr>
+<tr><td><code>disconnected</code></td><td>设备可用但未连接，NM 可能正在待机或等待自动连接</td></tr>
+<tr><td><code>unavailable</code></td><td>网卡未 up、无载波或驱动异常</td></tr>
+<tr><td><code>unmanaged</code></td><td>不受 NetworkManager 接管</td></tr>
+<tr><td><code>connected (externally)</code></td><td>由其他工具（netplan / ifupdown / ip 命令）配置</td></tr>
+</tbody>
+</table></div>
+
+<p><code>nmcli con show</code> 的 <code>DEVICE</code> 列显示 <code>--</code> 表示配置存在但未激活；连接名重复时，用 <code>UUID</code> 或 <code>id</code> 关键字指定。</p>
+
+<h2>二、手动重新上线一个网卡</h2>
+
+<p>按「连接是否已存在、要不要指定设备」选一条即可。</p>
+
+<div class="table-scroll"><table>
+<thead><tr><th>场景</th><th>命令</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>已有连接，重新激活</td><td><code>nmcli con up lan0</code></td><td>按连接名上线，NM 自动挑匹配设备</td></tr>
+<tr><td>连接名重复 / 指定到某块网卡</td><td><code>nmcli con up lan0 ifname enp2s0</code></td><td>强制将该连接激活到指定设备</td></tr>
+<tr><td>只认设备名，不关心连接名</td><td><code>nmcli dev connect enp2s0</code></td><td>无匹配连接时自动新建一条 DHCP 连接并激活；旧版用 <code>connect</code>，1.34+ 可用 <code>nmcli dev up enp2s0</code></td></tr>
+<tr><td>先断再连，清残留状态</td><td><code>nmcli con down lan0 &amp;&amp; nmcli con up lan0</code></td><td>IP/DNS 改动后重新握手</td></tr>
+<tr><td>手工改过磁盘配置文件</td><td><code>nmcli con reload &amp;&amp; nmcli con up lan0</code></td><td>NM 默认不监控配置文件变化，必须 reload</td></tr>
+<tr><td>只把 profile 改动应用到当前连接</td><td><code>nmcli dev reapply enp2s0</code></td><td>不重新激活整条连接</td></tr>
+<tr><td>脚本中防止长时间等待</td><td><code>nmcli -w 10 con up lan0</code></td><td>激活超时 10 秒（默认 90 秒）</td></tr>
+</tbody>
+</table></div>
+
+<p>完整示例：插上新网卡后，确认设备名、加载配置、手动上线并校验。</p>
+
+<pre><code class="language-bash">ip link show                                     # 确认网卡名，如 enp2s0
+sudo nmcli con reload                            # 若手动改过 /etc/NetworkManager/system-connections/
+sudo nmcli con up lan0 ifname enp2s0             # 也可以：sudo nmcli dev connect enp2s0
+nmcli -g IP4.ADDRESS,IP4.GATEWAY device show enp2s0
+ip route show default</code></pre>
+
+<p><code>nmcli dev disconnect enp2s0</code> 会断开设备并阻止 NM 自动重连；恢复时用 <code>nmcli dev connect enp2s0</code>。</p>
+
+<h2>三、新建一条网卡连接</h2>
+
+<h3>静态 IP</h3>
+
+<pre><code class="language-bash">sudo nmcli con add type ethernet \
+  con-name lan0 ifname enp2s0 \
+  ipv4.method manual \
+  ipv4.addresses "192.168.1.20/24" \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8" \
+  connection.autoconnect yes
+sudo nmcli con up lan0</code></pre>
+
+<p>静态地址必须带掩码前缀（<code>/24</code>）；<code>con-name</code> 是连接名，<code>ifname</code> 才是网卡名。同一块设备同一时刻只能有一条活跃连接，旧连接占用时先 <code>nmcli con down &lt;旧连接名&gt;</code>。</p>
+
+<h3>DHCP、多地址与克隆</h3>
+
+<pre><code class="language-bash"># DHCP：省略 ipv4.method 即默认 auto
+sudo nmcli con add type ethernet con-name lan-dhcp ifname enp2s0
+
+# 追加第二个 IPv4 地址
+sudo nmcli con mod lan0 +ipv4.addresses "10.0.0.5/24"
+
+# 复制一条现有配置再改
+sudo nmcli con clone lan0 lan1</code></pre>
+
+<h3>配置文件</h3>
+
+<p>连接保存在 <code>/etc/NetworkManager/system-connections/&lt;连接名&gt;.nmconnection</code>，权限须为 <code>600</code>、属主 root。直接编辑文件后执行 <code>sudo nmcli con reload</code>（或只加载单个文件 <code>sudo nmcli con load &lt;文件&gt;</code>），否则改动不会生效。</p>
+
+<h2>四、修改已有连接</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>属性</th><th>常用值 / 说明</th></tr></thead>
+<tbody>
+<tr><td><code>ipv4.method</code></td><td><code>auto</code>（DHCP）/ <code>manual</code> / <code>disabled</code> / <code>link-local</code></td></tr>
+<tr><td><code>ipv4.addresses</code></td><td><code>"192.168.1.20/24"</code>，多个地址空格分隔</td></tr>
+<tr><td><code>ipv4.gateway</code></td><td>默认网关</td></tr>
+<tr><td><code>ipv4.dns</code></td><td><code>"1.1.1.1 8.8.8.8"</code></td></tr>
+<tr><td><code>ipv4.route-metric</code></td><td>路由优先级，数值越小越优先</td></tr>
+<tr><td><code>ipv4.ignore-auto-dns</code></td><td><code>yes</code>：DHCP 时不覆盖手写 DNS</td></tr>
+<tr><td><code>ipv6.method</code></td><td><code>auto</code> / <code>manual</code> / <code>disabled</code></td></tr>
+<tr><td><code>connection.autoconnect</code></td><td><code>yes</code> / <code>no</code>，开机是否自动激活</td></tr>
+<tr><td><code>connection.autoconnect-priority</code></td><td>数值越大越优先自动激活</td></tr>
+<tr><td><code>802-3-ethernet.mtu</code></td><td><code>1500</code> / <code>9000</code></td></tr>
+</tbody>
+</table></div>
+
+<pre><code class="language-bash">sudo nmcli con mod lan0 \
+  ipv4.addresses "192.168.1.30/24" \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1" \
+  ipv4.route-metric 100
+sudo nmcli con up lan0                            # 修改后必须重新激活
+
+sudo nmcli con mod lan0 -ipv4.dns "8.8.8.8"       # 从列表删一项
+sudo nmcli con mod lan0 ipv4.dns ""               # 清空该项（空值 = 恢复默认）</code></pre>
+
+<p>临时改、不落盘用 <code>sudo nmcli con mod --temporary lan0 ipv4.addresses "192.168.1.99/24"</code>，或 <code>sudo nmcli dev modify enp2s0 ...</code>；重启连接后恢复。删除连接用 <code>sudo nmcli con delete lan0</code>。</p>
+
+<h2>五、Wi-Fi 与多网卡</h2>
+
+<h3>Wi-Fi</h3>
+
+<pre><code class="language-bash">nmcli radio wifi on
+nmcli dev wifi list
+sudo nmcli dev wifi connect "SSID" password "PASSWORD" ifname wlan0
+nmcli --ask dev wifi connect "SSID"              # 交互式输入密码</code></pre>
+
+<h3>双网卡默认路由与 DNS 优先级</h3>
+
+<p>两张网卡都走 DHCP 时，用 <code>route-metric</code> 决定默认路由，用 <code>dns-priority</code> 决定 DNS 顺序（数值越小越优先，负数最优先）：</p>
+
+<pre><code class="language-bash">sudo nmcli con mod lan0 ipv4.route-metric 100 ipv4.dns-priority -50
+sudo nmcli con mod wlan0 ipv4.route-metric 600 ipv4.dns-priority 50
+sudo nmcli con up lan0 &amp;&amp; sudo nmcli con up wlan0</code></pre>
+
+<h3>服务器上的两个常见坑</h3>
+
+<ul>
+<li>不希望 NM 给新插网卡自动生成 <code>Wired connection N</code>：在 <code>/etc/NetworkManager/conf.d/no-auto-default.conf</code> 写 <code>[main]</code> 与 <code>no-auto-default=*</code>，然后 <code>sudo systemctl reload NetworkManager</code>。</li>
+<li>设备显示 <code>unmanaged</code>：临时接管用 <code>sudo nmcli dev set enp2s0 managed yes</code>；持久接管需检查 <code>NetworkManager.conf</code> 和 <code>conf.d/</code> 中的 <code>unmanaged-devices</code> 规则。</li>
+</ul>
+
+<h2>六、排障</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>现象</th><th>原因与处理</th></tr></thead>
+<tbody>
+<tr><td><code>Error: unknown connection</code></td><td>连接名拼错或未 reload；用 <code>nmcli con show</code> 核对</td></tr>
+<tr><td><code>device not managed</code></td><td>被 NM 排除；<code>nmcli dev set &lt;IFACE&gt; managed yes</code> 或改 conf.d 规则</td></tr>
+<tr><td><code>No suitable device found</code></td><td><code>ifname</code> 不匹配、设备被旧连接占用或网卡未 up；先 <code>ip link set &lt;IFACE&gt; up</code> 与 <code>con down</code></td></tr>
+<tr><td>有 IP 但上不了网</td><td>查默认路由 <code>ip route</code>、网关可达性、DNS <code>resolvectl status</code></td></tr>
+<tr><td>改了 IP 却没生效</td><td>只 <code>con mod</code> 没 <code>con up</code>；或改了文件没 <code>con reload</code></td></tr>
+<tr><td>重启后配置丢失</td><td>用了 <code>--temporary</code> / <code>dev modify</code> / <code>con add save no</code>；改用 <code>con mod</code> 并确认 <code>.nmconnection</code> 已落盘</td></tr>
+<tr><td>与 netplan / ifupdown 冲突</td><td>Ubuntu Server 若用 netplan 渲染 NetworkManager，应改 netplan 并 <code>sudo netplan apply</code>，不要两套同时写</td></tr>
+</tbody>
+</table></div>
+
+<pre><code class="language-bash">journalctl -u NetworkManager -f
+sudo nmcli general logging level DEBUG domains ALL   # 临时开调试，排完恢复 INFO</code></pre>
+
+<h2>七、速查</h2>
+
+<div class="table-scroll"><table>
+<thead><tr><th>命令</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>nmcli dev status</code></td><td>看设备和状态</td></tr>
+<tr><td><code>nmcli con show</code></td><td>看全部连接配置</td></tr>
+<tr><td><code>nmcli con add ...</code></td><td>新建连接</td></tr>
+<tr><td><code>nmcli con mod &lt;名&gt; ...</code></td><td>修改连接配置</td></tr>
+<tr><td><code>nmcli con up &lt;名&gt; [ifname &lt;设备&gt;]</code></td><td>激活连接</td></tr>
+<tr><td><code>nmcli dev connect &lt;设备&gt;</code></td><td>按设备上线（无连接则新建 DHCP）</td></tr>
+<tr><td><code>nmcli con reload</code></td><td>从磁盘重新加载连接文件</td></tr>
+<tr><td><code>nmcli dev reapply &lt;设备&gt;</code></td><td>应用已激活连接的改动</td></tr>
+<tr><td><code>nmcli con delete &lt;名&gt;</code></td><td>删除连接</td></tr>
+<tr><td><code>nmcli dev set &lt;设备&gt; managed yes</code></td><td>让 NM 接管设备</td></tr>
+</tbody>
+</table></div>
+
+<p>日常最稳的流程：<code>con show</code> 确认配置 → <code>con add</code> / <code>con mod</code> 改档案 → <code>con up</code> 激活 → <code>dev show</code> 校验。凡「改了没生效」，先怀疑少了最后两步。</p></div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
+
+  <script type="application/json" id="post-data">{"id":21,"title":"nmcli 配置网卡：新建连接、改地址与手动上线","excerpt":"以「连接配置 + 激活」模型为主线，给出查看状态、新建有线连接、修改 IP/DNS/路由、手动重新上线网卡的完整命令，并覆盖 Wi-Fi、双网卡优先级、unmanaged 设备与排障表。","date":"2026-12-29","category":"技术","tags":["nmcli","NetworkManager","Linux","网卡配置","静态 IP","网络排障"],"cover":null,"content":"\u003cp>nmcli 是 NetworkManager 的命令行客户端。记住一条模型就够了：\u003cstrong>连接（connection）是配置档案，设备（device）才是真实网卡\u003c/strong>；改配置不会立刻生效，必须把连接激活到设备上（\u003ccode>up\u003c/code>）。\u003c/p>\n\n\u003ch2>一、先看状态\u003c/h2>\n\n\u003cpre>\u003ccode class=\"language-bash\">nmcli general status                       # NetworkManager 总体状态\nnmcli device status                        # 设备、类型、状态、当前连接\nnmcli con show --active                    # 已激活的连接\nnmcli con show                             # 全部连接配置\nnmcli -f GENERAL.DEVICE,GENERAL.STATE,GENERAL.CONNECTION,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS device show enp2s0\u003c/code>\u003c/pre>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>设备状态\u003c/th>\u003cth>含义\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>connected\u003c/code>\u003c/td>\u003ctd>已连上某条连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>disconnected\u003c/code>\u003c/td>\u003ctd>设备可用但未连接，NM 可能正在待机或等待自动连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>unavailable\u003c/code>\u003c/td>\u003ctd>网卡未 up、无载波或驱动异常\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>unmanaged\u003c/code>\u003c/td>\u003ctd>不受 NetworkManager 接管\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>connected (externally)\u003c/code>\u003c/td>\u003ctd>由其他工具（netplan / ifupdown / ip 命令）配置\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>\u003ccode>nmcli con show\u003c/code> 的 \u003ccode>DEVICE\u003c/code> 列显示 \u003ccode>--\u003c/code> 表示配置存在但未激活；连接名重复时，用 \u003ccode>UUID\u003c/code> 或 \u003ccode>id\u003c/code> 关键字指定。\u003c/p>\n\n\u003ch2>二、手动重新上线一个网卡\u003c/h2>\n\n\u003cp>按「连接是否已存在、要不要指定设备」选一条即可。\u003c/p>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>场景\u003c/th>\u003cth>命令\u003c/th>\u003cth>说明\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>已有连接，重新激活\u003c/td>\u003ctd>\u003ccode>nmcli con up lan0\u003c/code>\u003c/td>\u003ctd>按连接名上线，NM 自动挑匹配设备\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>连接名重复 / 指定到某块网卡\u003c/td>\u003ctd>\u003ccode>nmcli con up lan0 ifname enp2s0\u003c/code>\u003c/td>\u003ctd>强制将该连接激活到指定设备\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>只认设备名，不关心连接名\u003c/td>\u003ctd>\u003ccode>nmcli dev connect enp2s0\u003c/code>\u003c/td>\u003ctd>无匹配连接时自动新建一条 DHCP 连接并激活；旧版用 \u003ccode>connect\u003c/code>，1.34+ 可用 \u003ccode>nmcli dev up enp2s0\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>先断再连，清残留状态\u003c/td>\u003ctd>\u003ccode>nmcli con down lan0 &amp;&amp; nmcli con up lan0\u003c/code>\u003c/td>\u003ctd>IP/DNS 改动后重新握手\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>手工改过磁盘配置文件\u003c/td>\u003ctd>\u003ccode>nmcli con reload &amp;&amp; nmcli con up lan0\u003c/code>\u003c/td>\u003ctd>NM 默认不监控配置文件变化，必须 reload\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>只把 profile 改动应用到当前连接\u003c/td>\u003ctd>\u003ccode>nmcli dev reapply enp2s0\u003c/code>\u003c/td>\u003ctd>不重新激活整条连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>脚本中防止长时间等待\u003c/td>\u003ctd>\u003ccode>nmcli -w 10 con up lan0\u003c/code>\u003c/td>\u003ctd>激活超时 10 秒（默认 90 秒）\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>完整示例：插上新网卡后，确认设备名、加载配置、手动上线并校验。\u003c/p>\n\n\u003cpre>\u003ccode class=\"language-bash\">ip link show                                     # 确认网卡名，如 enp2s0\nsudo nmcli con reload                            # 若手动改过 /etc/NetworkManager/system-connections/\nsudo nmcli con up lan0 ifname enp2s0             # 也可以：sudo nmcli dev connect enp2s0\nnmcli -g IP4.ADDRESS,IP4.GATEWAY device show enp2s0\nip route show default\u003c/code>\u003c/pre>\n\n\u003cp>\u003ccode>nmcli dev disconnect enp2s0\u003c/code> 会断开设备并阻止 NM 自动重连；恢复时用 \u003ccode>nmcli dev connect enp2s0\u003c/code>。\u003c/p>\n\n\u003ch2>三、新建一条网卡连接\u003c/h2>\n\n\u003ch3>静态 IP\u003c/h3>\n\n\u003cpre>\u003ccode class=\"language-bash\">sudo nmcli con add type ethernet \\\n  con-name lan0 ifname enp2s0 \\\n  ipv4.method manual \\\n  ipv4.addresses \"192.168.1.20/24\" \\\n  ipv4.gateway 192.168.1.1 \\\n  ipv4.dns \"1.1.1.1 8.8.8.8\" \\\n  connection.autoconnect yes\nsudo nmcli con up lan0\u003c/code>\u003c/pre>\n\n\u003cp>静态地址必须带掩码前缀（\u003ccode>/24\u003c/code>）；\u003ccode>con-name\u003c/code> 是连接名，\u003ccode>ifname\u003c/code> 才是网卡名。同一块设备同一时刻只能有一条活跃连接，旧连接占用时先 \u003ccode>nmcli con down &lt;旧连接名&gt;\u003c/code>。\u003c/p>\n\n\u003ch3>DHCP、多地址与克隆\u003c/h3>\n\n\u003cpre>\u003ccode class=\"language-bash\"># DHCP：省略 ipv4.method 即默认 auto\nsudo nmcli con add type ethernet con-name lan-dhcp ifname enp2s0\n\n# 追加第二个 IPv4 地址\nsudo nmcli con mod lan0 +ipv4.addresses \"10.0.0.5/24\"\n\n# 复制一条现有配置再改\nsudo nmcli con clone lan0 lan1\u003c/code>\u003c/pre>\n\n\u003ch3>配置文件\u003c/h3>\n\n\u003cp>连接保存在 \u003ccode>/etc/NetworkManager/system-connections/&lt;连接名&gt;.nmconnection\u003c/code>，权限须为 \u003ccode>600\u003c/code>、属主 root。直接编辑文件后执行 \u003ccode>sudo nmcli con reload\u003c/code>（或只加载单个文件 \u003ccode>sudo nmcli con load &lt;文件&gt;\u003c/code>），否则改动不会生效。\u003c/p>\n\n\u003ch2>四、修改已有连接\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>属性\u003c/th>\u003cth>常用值 / 说明\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>ipv4.method\u003c/code>\u003c/td>\u003ctd>\u003ccode>auto\u003c/code>（DHCP）/ \u003ccode>manual\u003c/code> / \u003ccode>disabled\u003c/code> / \u003ccode>link-local\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv4.addresses\u003c/code>\u003c/td>\u003ctd>\u003ccode>\"192.168.1.20/24\"\u003c/code>，多个地址空格分隔\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv4.gateway\u003c/code>\u003c/td>\u003ctd>默认网关\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv4.dns\u003c/code>\u003c/td>\u003ctd>\u003ccode>\"1.1.1.1 8.8.8.8\"\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv4.route-metric\u003c/code>\u003c/td>\u003ctd>路由优先级，数值越小越优先\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv4.ignore-auto-dns\u003c/code>\u003c/td>\u003ctd>\u003ccode>yes\u003c/code>：DHCP 时不覆盖手写 DNS\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>ipv6.method\u003c/code>\u003c/td>\u003ctd>\u003ccode>auto\u003c/code> / \u003ccode>manual\u003c/code> / \u003ccode>disabled\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>connection.autoconnect\u003c/code>\u003c/td>\u003ctd>\u003ccode>yes\u003c/code> / \u003ccode>no\u003c/code>，开机是否自动激活\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>connection.autoconnect-priority\u003c/code>\u003c/td>\u003ctd>数值越大越优先自动激活\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>802-3-ethernet.mtu\u003c/code>\u003c/td>\u003ctd>\u003ccode>1500\u003c/code> / \u003ccode>9000\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cpre>\u003ccode class=\"language-bash\">sudo nmcli con mod lan0 \\\n  ipv4.addresses \"192.168.1.30/24\" \\\n  ipv4.gateway 192.168.1.1 \\\n  ipv4.dns \"1.1.1.1\" \\\n  ipv4.route-metric 100\nsudo nmcli con up lan0                            # 修改后必须重新激活\n\nsudo nmcli con mod lan0 -ipv4.dns \"8.8.8.8\"       # 从列表删一项\nsudo nmcli con mod lan0 ipv4.dns \"\"               # 清空该项（空值 = 恢复默认）\u003c/code>\u003c/pre>\n\n\u003cp>临时改、不落盘用 \u003ccode>sudo nmcli con mod --temporary lan0 ipv4.addresses \"192.168.1.99/24\"\u003c/code>，或 \u003ccode>sudo nmcli dev modify enp2s0 ...\u003c/code>；重启连接后恢复。删除连接用 \u003ccode>sudo nmcli con delete lan0\u003c/code>。\u003c/p>\n\n\u003ch2>五、Wi-Fi 与多网卡\u003c/h2>\n\n\u003ch3>Wi-Fi\u003c/h3>\n\n\u003cpre>\u003ccode class=\"language-bash\">nmcli radio wifi on\nnmcli dev wifi list\nsudo nmcli dev wifi connect \"SSID\" password \"PASSWORD\" ifname wlan0\nnmcli --ask dev wifi connect \"SSID\"              # 交互式输入密码\u003c/code>\u003c/pre>\n\n\u003ch3>双网卡默认路由与 DNS 优先级\u003c/h3>\n\n\u003cp>两张网卡都走 DHCP 时，用 \u003ccode>route-metric\u003c/code> 决定默认路由，用 \u003ccode>dns-priority\u003c/code> 决定 DNS 顺序（数值越小越优先，负数最优先）：\u003c/p>\n\n\u003cpre>\u003ccode class=\"language-bash\">sudo nmcli con mod lan0 ipv4.route-metric 100 ipv4.dns-priority -50\nsudo nmcli con mod wlan0 ipv4.route-metric 600 ipv4.dns-priority 50\nsudo nmcli con up lan0 &amp;&amp; sudo nmcli con up wlan0\u003c/code>\u003c/pre>\n\n\u003ch3>服务器上的两个常见坑\u003c/h3>\n\n\u003cul>\n\u003cli>不希望 NM 给新插网卡自动生成 \u003ccode>Wired connection N\u003c/code>：在 \u003ccode>/etc/NetworkManager/conf.d/no-auto-default.conf\u003c/code> 写 \u003ccode>[main]\u003c/code> 与 \u003ccode>no-auto-default=*\u003c/code>，然后 \u003ccode>sudo systemctl reload NetworkManager\u003c/code>。\u003c/li>\n\u003cli>设备显示 \u003ccode>unmanaged\u003c/code>：临时接管用 \u003ccode>sudo nmcli dev set enp2s0 managed yes\u003c/code>；持久接管需检查 \u003ccode>NetworkManager.conf\u003c/code> 和 \u003ccode>conf.d/\u003c/code> 中的 \u003ccode>unmanaged-devices\u003c/code> 规则。\u003c/li>\n\u003c/ul>\n\n\u003ch2>六、排障\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>现象\u003c/th>\u003cth>原因与处理\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>Error: unknown connection\u003c/code>\u003c/td>\u003ctd>连接名拼错或未 reload；用 \u003ccode>nmcli con show\u003c/code> 核对\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>device not managed\u003c/code>\u003c/td>\u003ctd>被 NM 排除；\u003ccode>nmcli dev set &lt;IFACE&gt; managed yes\u003c/code> 或改 conf.d 规则\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>No suitable device found\u003c/code>\u003c/td>\u003ctd>\u003ccode>ifname\u003c/code> 不匹配、设备被旧连接占用或网卡未 up；先 \u003ccode>ip link set &lt;IFACE&gt; up\u003c/code> 与 \u003ccode>con down\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>有 IP 但上不了网\u003c/td>\u003ctd>查默认路由 \u003ccode>ip route\u003c/code>、网关可达性、DNS \u003ccode>resolvectl status\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>改了 IP 却没生效\u003c/td>\u003ctd>只 \u003ccode>con mod\u003c/code> 没 \u003ccode>con up\u003c/code>；或改了文件没 \u003ccode>con reload\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>重启后配置丢失\u003c/td>\u003ctd>用了 \u003ccode>--temporary\u003c/code> / \u003ccode>dev modify\u003c/code> / \u003ccode>con add save no\u003c/code>；改用 \u003ccode>con mod\u003c/code> 并确认 \u003ccode>.nmconnection\u003c/code> 已落盘\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>与 netplan / ifupdown 冲突\u003c/td>\u003ctd>Ubuntu Server 若用 netplan 渲染 NetworkManager，应改 netplan 并 \u003ccode>sudo netplan apply\u003c/code>，不要两套同时写\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cpre>\u003ccode class=\"language-bash\">journalctl -u NetworkManager -f\nsudo nmcli general logging level DEBUG domains ALL   # 临时开调试，排完恢复 INFO\u003c/code>\u003c/pre>\n\n\u003ch2>七、速查\u003c/h2>\n\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>命令\u003c/th>\u003cth>作用\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>nmcli dev status\u003c/code>\u003c/td>\u003ctd>看设备和状态\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con show\u003c/code>\u003c/td>\u003ctd>看全部连接配置\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con add ...\u003c/code>\u003c/td>\u003ctd>新建连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con mod &lt;名&gt; ...\u003c/code>\u003c/td>\u003ctd>修改连接配置\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con up &lt;名&gt; [ifname &lt;设备&gt;]\u003c/code>\u003c/td>\u003ctd>激活连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli dev connect &lt;设备&gt;\u003c/code>\u003c/td>\u003ctd>按设备上线（无连接则新建 DHCP）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con reload\u003c/code>\u003c/td>\u003ctd>从磁盘重新加载连接文件\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli dev reapply &lt;设备&gt;\u003c/code>\u003c/td>\u003ctd>应用已激活连接的改动\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli con delete &lt;名&gt;\u003c/code>\u003c/td>\u003ctd>删除连接\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>nmcli dev set &lt;设备&gt; managed yes\u003c/code>\u003c/td>\u003ctd>让 NM 接管设备\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003cp>日常最稳的流程：\u003ccode>con show\u003c/code> 确认配置 → \u003ccode>con add\u003c/code> / \u003ccode>con mod\u003c/code> 改档案 → \u003ccode>con up\u003c/code> 激活 → \u003ccode>dev show\u003c/code> 校验。凡「改了没生效」，先怀疑少了最后两步。\u003c/p>"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 6.5 18 12 8 17.5Z"/>
+    </svg>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9 7v10M15 7v10"/>
+    </svg>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M12 4a8 8 0 1 1-8 8"/>
+    </svg>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M7 7l10 10M17 7 7 17"/>
+    </svg>
+  </button>
+  <span id="musicStatus" class="visually-hidden" aria-live="polite"></span>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="metadata"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>
