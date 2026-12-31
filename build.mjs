@@ -23,19 +23,37 @@ function fill(template, values) {
   );
 }
 
+/** 11px 微字号槽位（--fs-micro）只允许纯 ASCII：含中文会掉进 CJK 回退字体，度量不可控 */
+function assertMicro(text, where) {
+  if (!/^[\x20-\x7E]*$/.test(text)) {
+    throw new Error(`--fs-micro 槽位只允许纯 ASCII：${where} → ${JSON.stringify(text)}`);
+  }
+  return text;
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const CHEVRON_PREV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 6.5 8.5 12l6 5.5"/></svg>';
+const CHEVRON_NEXT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15.5 12l-6 5.5"/></svg>';
+
 function renderRow(article, base) {
   const href = `${base}posts/${article.id}.html`;
-  // 极简纯文字行：日期 → 主标题 + 副标题 → 摘要，标题整行可点
+  // 账本行：meta 列（日期 + 期号）/ main 列（主标题 + 副标题 + 摘要），标题整行可点
+  const dateLabel = assertMicro(escapeHTML(article.date), 'entry__date').replaceAll('-', '.');
   const dateISO = escapeHTML(article.date);
-  const dateLabel = dateISO.replaceAll('-', '.');
+  const issueNo = assertMicro(`No.${pad2(article.id)}`, 'entry__no');
   const { main, sub } = splitTitle(article.title);
   const titleHTML = sub
     ? `<span class="entry__title-main">${escapeHTML(main)}</span><span class="entry__title-sub">${escapeHTML(sub)}</span>`
     : `<span class="entry__title-main">${escapeHTML(main)}</span>`;
   return `<article class="entry">
-          <time class="entry__date" datetime="${dateISO}">${dateLabel}</time>
-          <h3 class="entry__title"><a href="${href}">${titleHTML}</a></h3>
-          <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
+          <div class="entry__meta">
+            <time class="entry__date" datetime="${dateISO}">${dateLabel}</time>
+            <span class="entry__no" aria-hidden="true">${issueNo}</span>
+          </div>
+          <div class="entry__main">
+            <h3 class="entry__title"><a href="${href}">${titleHTML}</a></h3>
+            <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
+          </div>
         </article>`;
 }
 
@@ -45,31 +63,47 @@ function pageHref(page, inPageDir) {
   return inPageDir ? `${page}.html` : `page/${page}.html`;
 }
 
+/** 整段输出分页外壳：单页时返回空字符串，避免页面上挂一条空 border-top。 */
 function renderPagination(current, pages, inPageDir) {
   if (pages <= 1) return '';
-  const links = [];
-  if (current > 1) links.push(`<a href="${pageHref(current - 1, inPageDir)}">上一页</a>`);
+  const parts = [];
+  parts.push(current > 1
+    ? `<a class="pager__step" href="${pageHref(current - 1, inPageDir)}" rel="prev">上一页</a>`
+    : '<span class="pager__step is-disabled" aria-hidden="true">上一页</span>');
+
+  const nums = [];
   for (let p = 1; p <= pages; p += 1) {
-    const mark = p === current ? ' aria-current="page"' : '';
-    links.push(`<a href="${pageHref(p, inPageDir)}"${mark}>第 ${p} 页</a>`);
+    const label = assertMicro(pad2(p), 'pager__num');
+    nums.push(p === current
+      ? `<span class="pager__num" aria-current="page">${label}</span>`
+      : `<a class="pager__num" href="${pageHref(p, inPageDir)}" aria-label="第 ${pad2(p)} 页">${label}</a>`);
   }
-  if (current < pages) links.push(`<a href="${pageHref(current + 1, inPageDir)}">下一页</a>`);
-  return links.join('\n        ');
+  parts.push(`<span class="pager__nums">${nums.join('')}</span>`);
+
+  parts.push(current < pages
+    ? `<a class="pager__step" href="${pageHref(current + 1, inPageDir)}" rel="next">下一页</a>`
+    : '<span class="pager__step is-disabled" aria-hidden="true">下一页</span>');
+
+  return `<nav id="pagination" class="pager" aria-label="文章分页">
+          ${parts.join('\n          ')}
+        </nav>`;
 }
 
+/** 页边快速翻页：桌面静态横排（窄屏 CSS 隐藏），箭头用 inline SVG 摆脱字体度量 */
 function renderFloatPager(current, pages, inPageDir) {
   if (pages <= 1) return '';
   const prev = current > 1
-    ? `<a class="float-pager__arrow" href="${pageHref(current - 1, inPageDir)}" aria-label="上一页">‹</a>`
-    : '<span class="float-pager__arrow is-disabled" aria-hidden="true">‹</span>';
+    ? `<a class="float-pager__arrow" href="${pageHref(current - 1, inPageDir)}" aria-label="上一页" rel="prev">${CHEVRON_PREV}</a>`
+    : `<span class="float-pager__arrow is-disabled" aria-hidden="true">${CHEVRON_PREV}</span>`;
   const next = current < pages
-    ? `<a class="float-pager__arrow" href="${pageHref(current + 1, inPageDir)}" aria-label="下一页">›</a>`
-    : '<span class="float-pager__arrow is-disabled" aria-hidden="true">›</span>';
+    ? `<a class="float-pager__arrow" href="${pageHref(current + 1, inPageDir)}" aria-label="下一页" rel="next">${CHEVRON_NEXT}</a>`
+    : `<span class="float-pager__arrow is-disabled" aria-hidden="true">${CHEVRON_NEXT}</span>`;
+  const count = assertMicro(`${pad2(current)} / ${pad2(pages)}`, 'float-pager__count');
   return `<nav class="float-pager" aria-label="快速翻页">
-      ${prev}
-      <span class="float-pager__count" aria-live="polite">${current} / ${pages}</span>
-      ${next}
-    </nav>`;
+        ${prev}
+        <span class="float-pager__count" aria-live="polite">${count}</span>
+        ${next}
+      </nav>`;
 }
 
 function indexValues(template, controlsTemplate, payload, articles, page, inPageDir) {

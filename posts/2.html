@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/posts/2.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,37 +25,43 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">02</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">技术</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="2024-01-02">2024-01-02</time>
-            </div>
-            <h1 id="postTitle" class="post__title">Pythonic 高效方法</h1>
-            <p id="postSubtitle" class="post__subtitle">技巧与魔法</p>
-            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">Pythonic</span><span class="post__tag">技巧</span><span class="post__tag">魔法</span></div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1"><p>Pythonic 是一个经常被提及但有时难以定义的概念。简而言之，它指的是一种符合 Python 语言哲学的编程风格，强调代码的可读性、简洁性和优雅性。本文将介绍一些 Pythonic 的高效方法和技巧，帮助你写出更地道的 Python 代码。</p>
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 26 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>2026-12-29</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">技术</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="2024-01-02">2024-01-02</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.02</span>
+          </p>
+          <h1 id="postTitle" class="post__title">Pythonic 高效方法</h1>
+          <p id="postSubtitle" class="post__subtitle">技巧与魔法</p>
+          <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">Pythonic</span><span class="post__tag">技巧</span><span class="post__tag">魔法</span></div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1"><p>Pythonic 是一个经常被提及但有时难以定义的概念。简而言之，它指的是一种符合 Python 语言哲学的编程风格，强调代码的可读性、简洁性和优雅性。本文将介绍一些 Pythonic 的高效方法和技巧，帮助你写出更地道的 Python 代码。</p>
 
 <h2>1. Python 哲学</h2>
 
@@ -281,9 +287,10 @@ print(cube(5))    # 输出: 125</code></pre>
 <p>Pythonic 的编程风格不仅仅是关于使用特定的语法技巧，更是一种思维方式，强调代码的可读性、简洁性和优雅性。通过掌握这些方法和技巧，你可以写出更高效、更易维护的 Python 代码，同时也能更好地理解和欣赏 Python 语言的设计哲学。</p>
 
 <p>记住，Python 的魅力在于它允许你用更少的代码表达更多的思想。不断学习和实践这些技巧，你会发现 Python 编程变得越来越有趣和高效。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
@@ -291,16 +298,16 @@ print(cube(5))    # 输出: 125</code></pre>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M9 7v10M15 7v10"/>
     </svg>
-    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M12 4a8 8 0 1 1-8 8"/>
     </svg>
-    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
@@ -309,7 +316,7 @@ print(cube(5))    # 输出: 125</code></pre>
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

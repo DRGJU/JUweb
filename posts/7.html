@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/posts/7.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,37 +25,43 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">07</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">技术</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="2026-11-11">2026-11-11</time>
-            </div>
-            <h1 id="postTitle" class="post__title">uv 管理 Python 环境</h1>
-            <p id="postSubtitle" class="post__subtitle">解析到生产</p>
-            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">uv</span><span class="post__tag">环境配置</span><span class="post__tag">依赖管理</span><span class="post__tag">pyproject.toml</span><span class="post__tag">CI</span></div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1">
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 26 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>2026-12-29</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">技术</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="2026-11-11">2026-11-11</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.07</span>
+          </p>
+          <h1 id="postTitle" class="post__title">uv 管理 Python 环境</h1>
+          <p id="postSubtitle" class="post__subtitle">解析到生产</p>
+          <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">uv</span><span class="post__tag">环境配置</span><span class="post__tag">依赖管理</span><span class="post__tag">pyproject.toml</span><span class="post__tag">CI</span></div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1">
 
 <p>过去配一套 Python 环境要拼四样东西：<code>pyenv</code> 管解释器、<code>venv</code> 建环境、<code>pip</code> 装包、<code>pip-tools</code> 或 <code>Poetry</code> 锁版本。它们各自有自己的缓存、配置和锁文件格式，拼起来又慢又容易不一致。<strong>uv</strong> 做的事，是把这四层合并成一个有统一数据模型的工具。这篇不谈「快多少倍」，重点讲它的模型、多环境怎么落地，以及从旧工具迁过来会踩什么。</p>
 
@@ -276,9 +282,10 @@ uv cache prune / uv cache dir
 </code></pre>
 
 <p>把 uv 的价值理解成「<strong>统一的数据模型</strong>」而不是「更快的 pip」，多环境方案自然就清晰了：一份 <code>pyproject.toml</code> 声明依赖、一份 <code>uv.lock</code> 冻结版本、依赖分组区分用途、环境变量注入差异、CI 与生产一律 <code>--frozen</code>。环境不再是一个个需要手工维护的目录，而是可复现的构建产物。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
@@ -286,16 +293,16 @@ uv cache prune / uv cache dir
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M9 7v10M15 7v10"/>
     </svg>
-    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M12 4a8 8 0 1 1-8 8"/>
     </svg>
-    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
@@ -304,7 +311,7 @@ uv cache prune / uv cache dir
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

@@ -517,7 +517,7 @@ function initBackToTop() {
       if (current <= 2) dismissUntilTop = false;
       else { button.hidden = true; return; }
     }
-    button.hidden = current < 240;
+    button.hidden = current < 320;
   };
 
   update();

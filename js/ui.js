@@ -3,13 +3,24 @@ import { STORAGE_KEYS, writeStorage } from './core.js';
 /** 主题切换、页脚年份与提示条，首页与文章页共用。 */
 export function initTheme(buttonId = 'themeToggle') {
   const button = document.getElementById(buttonId);
+  let switchTimer = null;
 
-  const apply = (theme) => {
+  // 文案 = 当前主题（深色时显示「浅色」）；aria-label = 目标动作；不再使用 aria-pressed
+  const apply = (theme, animate = false) => {
     const next = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    if (animate) {
+      // 仅点击切换时加过渡类：颜色类属性 160ms + 200ms 后移除（连点重置定时器）
+      root.classList.add('is-theme-switching');
+      window.clearTimeout(switchTimer);
+      switchTimer = window.setTimeout(() => {
+        switchTimer = null;
+        root.classList.remove('is-theme-switching');
+      }, 200);
+    }
+    root.dataset.theme = next;
     if (button) {
       button.textContent = next === 'dark' ? '浅色' : '深色';
-      button.setAttribute('aria-pressed', String(next === 'dark'));
       button.setAttribute('aria-label', next === 'dark' ? '切换到浅色主题' : '切换到深色主题');
     }
   };
@@ -18,7 +29,7 @@ export function initTheme(buttonId = 'themeToggle') {
 
   button?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    apply(next);
+    apply(next, true);
     writeStorage(STORAGE_KEYS.theme, next);
   });
 

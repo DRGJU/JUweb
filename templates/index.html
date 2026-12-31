@@ -22,39 +22,39 @@
   <script type="module" src="{{BASE}}js/app.js"></script>
 </head>
 <body>
-  <a class="visually-hidden" href="#articles">跳到文章归档</a>
+  <a class="visually-hidden" href="#articleList">跳到文章列表</a>
 
-  <div class="shell">
-    <header class="brand">
-      <span class="brand__meta">第 {{VERSION}} 期，{{UPDATED_AT}}</span>
-      <button id="themeToggle" class="brand__theme" type="button" aria-pressed="false">深色</button>
-    </header>
+  <div class="frame">
+    <aside class="rail">
+      <h1 id="heroTitle" class="rail__name"><a href="{{GITHUB_URL}}" target="_blank" rel="noopener noreferrer" aria-label="DRGJU 的 GitHub 主页（在新标签打开）">DRGJU</a></h1>
+      <p class="rail__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 {{VERSION}} 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>{{UPDATED_AT}}</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      {{FLOAT_PAGER}}
+    </aside>
 
-    <main>
-      <section class="hero" aria-labelledby="heroTitle">
-        <h1 id="heroTitle" class="hero__name"><a href="{{GITHUB_URL}}" target="_blank" rel="noopener noreferrer" aria-label="DRGJU 的 GitHub 主页（在新标签打开）">DRGJU</a></h1>
-        <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
+    <main class="ledger">
+      <section id="articles" aria-labelledby="listTitle">
+        <header class="ledger__head">
+          <h2 id="listTitle" class="label">索引</h2>
+          <span id="articleCount" class="label">共 {{ARTICLE_COUNT}} 篇</span>
+        </header>
+        <div id="articleList" tabindex="-1">{{ARTICLE_ROWS}}</div>
+        {{PAGINATION}}
       </section>
 
-      <section id="articles" class="archive" aria-labelledby="listTitle">
-        <div class="archive__head">
-          <h2 id="listTitle">文章归档</h2>
-          <span id="articleCount" class="archive__count">共 {{ARTICLE_COUNT}} 篇</span>
-        </div>
-        <div id="articleList">{{ARTICLE_ROWS}}</div>
-        <nav id="pagination" class="pagination" aria-label="文章分页">{{PAGINATION}}</nav>
-      </section>
+      <footer class="colophon">
+        <span>© <span id="year"></span> DRGJU</span>
+        <span>第 {{VERSION}} 期 · 更新 {{UPDATED_AT}}</span>
+      </footer>
     </main>
-
-    <footer class="site-footer">
-      <span>© <span id="year"></span> DRGJU</span>
-      <span>第 {{VERSION}} 期 · 更新 {{UPDATED_AT}}</span>
-    </footer>
   </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
-  {{FLOAT_PAGER}}
   {{CONTROLS}}
 </body>
 </html>

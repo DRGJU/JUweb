@@ -8,6 +8,9 @@ import { initTheme } from './ui.js';
 
 const liveIds = ['musicControl', 'backToTop'];
 let navigating = false;
+// 当前已渲染的文档路径：用于识别「同一文档内的 hash 变化」（skip link / 页内锚点），
+// 这类导航由浏览器自己处理，不该重放软导航（否则会重建 body 并把焦点丢到 body 上）。
+let renderedPath = location.pathname;
 
 function isInternalNavLink(a) {
   if (!a) return false;
@@ -70,6 +73,7 @@ async function softNavigate(url, { push = true } = {}) {
     }
 
     if (push) history.pushState({ soft: true }, '', url);
+    renderedPath = new URL(url, location.href).pathname;
 
     const hash = new URL(url, location.href).hash;
     if (hash) {
@@ -103,6 +107,8 @@ export function initRouter() {
   });
 
   window.addEventListener('popstate', () => {
+    // 同一文档内的 hash 往返不重放软导航
+    if (new URL(location.href, location.href).pathname === renderedPath) return;
     softNavigate(location.href, { push: false });
   });
 }

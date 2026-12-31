@@ -44,7 +44,7 @@ function render(article) {
   if (!host) return;
   host.replaceChildren();
 
-  const back = node('a', '', '返回目录');
+  const back = node('a', 'btn-ghost', '返回目录');
   back.href = '../index.html';
   host.append(back);
 }
@@ -140,14 +140,18 @@ function cleanupPost() {
   cleanups = [];
 }
 
-/** 从正文 h2/h3 生成固定目录，点击平滑滚动，滚动时高亮当前章节。 */
+/** 从正文 h2/h3 生成目录：≥64rem 常驻页边（由 .rail__toc 滚动），<64rem 为浮层面板。 */
 function buildTOC() {
   const body = document.getElementById('postContent');
   const toc = document.getElementById('postToc');
   if (!body || !toc) return;
+  const toggle = document.getElementById('tocToggle');
+  const backdrop = document.getElementById('tocBackdrop');
   const headings = [...body.querySelectorAll('h2, h3')];
   if (!headings.length) {
+    // 无目录：面板与触发按钮一并隐藏（G14），避免留下空浮层
     toc.hidden = true;
+    if (toggle) toggle.hidden = true;
     return;
   }
   const links = [];
@@ -157,7 +161,7 @@ function buildTOC() {
     const text = h.textContent.trim();
     a.href = `#${h.id}`;
     a.textContent = text;
-    // 常驻 9.5rem 栏会截断长标题，hover 显示全名，读屏仍读全文
+    // 目录条可自由折行，hover 仍给出全名，读屏读全文
     a.title = text;
     if (h.tagName === 'H3') a.classList.add('post-toc__sub');
     toc.appendChild(a);
@@ -165,11 +169,27 @@ function buildTOC() {
   });
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const panelMode = () => window.matchMedia('(max-width: 63.999rem)').matches;
+  /** 目录真正的滚动容器：桌面是 .rail__toc，窄屏是面板自身 */
+  const scroller = () => {
+    if (panelMode()) return toc;
+    const railToc = toc.parentElement;
+    return railToc && railToc.classList.contains('rail__toc') ? railToc : toc;
+  };
+  /** 最小必要滚动：只在目标越界时调整，直接写 scrollTop（禁 scrollIntoView / smooth） */
+  const reveal = (a) => {
+    const st = scroller();
+    if (!st || !st.clientHeight) return;
+    const aRect = a.getBoundingClientRect();
+    const sRect = st.getBoundingClientRect();
+    const top = aRect.top - sRect.top + st.scrollTop;
+    const bottom = top + aRect.height;
+    if (top < st.scrollTop + 40) st.scrollTop = Math.max(0, top - 40);
+    else if (bottom > st.scrollTop + st.clientHeight - 24) st.scrollTop = bottom - st.clientHeight + 24;
+  };
 
-  // 中小屏的悬浮面板：按钮切换、点击遮罩 / ESC 关闭。宽屏按钮隐藏，面板常驻。
-  const toggle = document.getElementById('tocToggle');
-  const backdrop = document.getElementById('tocBackdrop');
   const closePanel = (returnFocus = false) => {
+    if (!toc.classList.contains('is-open')) return;
     toc.classList.remove('is-open');
     if (toggle) {
       toggle.setAttribute('aria-expanded', 'false');
@@ -185,10 +205,19 @@ function buildTOC() {
       toggle.setAttribute('aria-label', '关闭文章目录');
     }
     if (backdrop) backdrop.hidden = false;
+    // 仅面板形态：焦点落到当前高亮项（无则首条），并保证它在面板可视区内
+    if (panelMode()) {
+      const target = links.find(({ a }) => a.classList.contains('is-active')) || links[0];
+      if (target) {
+        target.a.focus({ preventScroll: true });
+        reveal(target.a);
+      }
+    }
   };
+
   if (toggle) {
     const onToggle = () => {
-      if (toc.classList.contains('is-open')) closePanel();
+      if (toc.classList.contains('is-open')) closePanel(true);
       else openPanel();
     };
     toggle.addEventListener('click', onToggle);
@@ -204,17 +233,26 @@ function buildTOC() {
   };
   document.addEventListener('keydown', onKeydown);
   cleanups.push(() => document.removeEventListener('keydown', onKeydown));
+  // Tab 走出面板：静默收起，不把焦点抢回按钮；relatedTarget 为空（点在面板空白处）时不收起
+  const onFocusOut = (e) => {
+    if (!toc.classList.contains('is-open')) return;
+    const next = e.relatedTarget;
+    if (!next) return;
+    if (toc.contains(next) || (toggle && toggle.contains(next))) return;
+    closePanel(false);
+  };
+  toc.addEventListener('focusout', onFocusOut);
+  cleanups.push(() => toc.removeEventListener('focusout', onFocusOut));
 
   links.forEach(({ a, h }) => {
     const onLinkClick = (e) => {
       e.preventDefault();
+      const wasPanel = panelMode();
+      if (wasPanel) closePanel(false);
       h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', `#${h.id}`);
-      // 面板形态下点完即收起，并把焦点交给目标标题；宽屏常驻栏不受影响
-      if (window.matchMedia('(max-width: 87.5rem)').matches) {
-        closePanel();
-        focusHeading(h);
-      }
+      // 面板形态下点完即收起，并把焦点交给目标标题；桌面常驻栏不受影响
+      if (wasPanel) focusHeading(h);
     };
     a.addEventListener('click', onLinkClick);
     cleanups.push(() => a.removeEventListener('click', onLinkClick));
@@ -229,20 +267,16 @@ function buildTOC() {
       if (item.h.getBoundingClientRect().top <= line) active = item;
       else break;
     }
-    links.forEach(({ a }) => {
-      a.classList.remove('is-active');
-      a.removeAttribute('aria-current');
-    });
-    if (active) {
-      active.a.classList.add('is-active');
-      active.a.setAttribute('aria-current', 'location');
-    }
-    // 仅当激活项变化时调整目录自身滚动位置，禁止 scrollIntoView 连带滚动主页面
+    // 仅当激活项变化时才动 DOM，避免每帧改类名与反复重排
     if (active && active.a !== activeLink) {
       activeLink = active.a;
-      const target = active.a.offsetTop - (toc.clientHeight - active.a.offsetHeight) / 2;
-      const max = Math.max(0, toc.scrollHeight - toc.clientHeight);
-      toc.scrollTop = Math.min(max, Math.max(0, target));
+      links.forEach(({ a }) => {
+        const on = a === active.a;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      reveal(active.a);
     }
     ticking = false;
   };
@@ -256,7 +290,7 @@ function buildTOC() {
   cleanups.push(() => window.removeEventListener('scroll', onScroll));
   update();
 
-  // 深链兜底：刷新后 hash 命中已生成的标题 ID 时主动定位一次
+  // 深链兜底：刷新后 hash 命中已生成的标题 ID 时主动定位一次，焦点交给该标题
   if (location.hash) {
     let id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = location.hash.slice(1); }

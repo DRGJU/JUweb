@@ -13,7 +13,7 @@
   <link rel="canonical" href="{{CANONICAL}}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,40 +25,47 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">{{ISSUE}}</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">{{CATEGORY}}</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="{{DATE}}">{{DATE}}</time>
-            </div>
-            <h1 id="postTitle" class="post__title">{{TITLE_MAIN}}</h1>
-            <p id="postSubtitle" class="post__subtitle"{{SUB_HIDDEN}}>{{TITLE_SUB}}</p>
-            <div id="postTags" class="post__tags">{{TAGS}}</div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1">{{BODY}}</div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 {{VERSION}} 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>{{UPDATED_AT}}</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">{{CATEGORY}}</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="{{DATE}}">{{DATE}}</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.{{ISSUE}}</span>
+          </p>
+          <h1 id="postTitle" class="post__title">{{TITLE_MAIN}}</h1>
+          <p id="postSubtitle" class="post__subtitle"{{SUB_HIDDEN}}>{{TITLE_SUB}}</p>
+          <div id="postTags" class="post__tags">{{TAGS}}</div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1">{{BODY}}</div>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 

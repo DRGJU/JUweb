@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/posts/9.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,37 +25,43 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">09</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">技术</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="2026-11-12">2026-11-12</time>
-            </div>
-            <h1 id="postTitle" class="post__title">沙箱验证程序</h1>
-            <p id="postSubtitle" class="post__subtitle">隔离模型与容器配方</p>
-            <div id="postTags" class="post__tags"><span class="post__tag">沙箱</span><span class="post__tag">安全</span><span class="post__tag">Docker</span><span class="post__tag">隔离</span><span class="post__tag">seccomp</span><span class="post__tag">程序验证</span></div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1">
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 26 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>2026-12-29</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">技术</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="2026-11-12">2026-11-12</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.09</span>
+          </p>
+          <h1 id="postTitle" class="post__title">沙箱验证程序</h1>
+          <p id="postSubtitle" class="post__subtitle">隔离模型与容器配方</p>
+          <div id="postTags" class="post__tags"><span class="post__tag">沙箱</span><span class="post__tag">安全</span><span class="post__tag">Docker</span><span class="post__tag">隔离</span><span class="post__tag">seccomp</span><span class="post__tag">程序验证</span></div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1">
 
 <p>「这段代码不知道安不安全，先跑一下看看」——这句话本身就藏着两个问题：<strong>跑在哪里</strong>，以及<strong>看什么才算看懂了</strong>。很多人以为 <code>docker run --network none</code> 就万事大吉，结果容器共享宿主机内核、挂载了 socket、以 root 运行，一旦碰到内核漏洞照样出事。这篇从威胁模型出发，给一份能直接复制的验证配方，再讲清楚结果该怎么判读、以及沙箱能力的天花板在哪。</p>
 
@@ -210,9 +216,10 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 <p>动手前的固定清单：镜像来源与 digest 已确认 · 无敏感挂载（尤其 docker.sock） · 非 root · 禁网或隔离网段 · 只读根 + 有界可写目录 · 资源与超时双限额 · 证据采集已就位 · 预期行为表已写好 · 环境可一键销毁回滚。</p>
 
 <p>沙箱给的不是「安全」这个结论，而是<strong>一组可复查的证据</strong>。把配方、基线和判定表一起版本化，验证才从「感觉没问题」变成工程上可复现、可审计的步骤。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
@@ -220,16 +227,16 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M9 7v10M15 7v10"/>
     </svg>
-    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M12 4a8 8 0 1 1-8 8"/>
     </svg>
-    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
@@ -238,7 +245,7 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

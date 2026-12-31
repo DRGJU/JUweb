@@ -1,13 +1,14 @@
 /* DRGJU · 悬浮控件（音乐 / 回到顶部）
- * 圆形是用户明确指定的例外，保留；实底 + 清晰描边，深色模式下仍可辨识 */
+ * 44×44 圆形（唯一允许圆角的地方），不透明纸底 + 1px rule-strong 描边。
+ * 零位移：hover / active 只换颜色；唯一持续动效是加载弧 900ms 旋转。 */
 
 .float-slot--music {
   position: fixed;
-  left: var(--edge);
-  bottom: var(--edge);
-  z-index: var(--z-sticky);
-  width: 2.75rem;
-  height: 2.75rem;
+  left: 16px;
+  bottom: 16px;
+  z-index: var(--z-float);
+  width: 44px;
+  height: 44px;
 }
 
 .float-btn {
@@ -15,72 +16,75 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: var(--space-3xs);
-  border: var(--rule-hair) solid var(--float-btn-border);
-  border-radius: 50%;
-  background: var(--float-btn-bg);
-  color: var(--float-btn-ink);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-round);
+  background: var(--color-paper);
+  color: var(--color-ink-2);
   cursor: pointer;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
 }
 
 /* 四枚图标绝对叠加：同一时刻只有一枚 [hidden] 被移除，
-   opacity + scale 做 120ms 交叉淡入，避免 display:none 切换时的跳变。 */
+   opacity 100ms 交叉淡入（无位移、无缩放）。 */
 .float-btn > svg {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 20px;
+  height: 20px;
   opacity: 0;
-  transform: scale(0.82);
-  transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: opacity var(--dur-1) var(--ease);
   pointer-events: none;
 }
 .float-icon[hidden] { display: block; }
-.float-btn > svg:not([hidden]) { opacity: 1; transform: scale(1); }
+.float-btn > svg:not([hidden]) { opacity: 1; }
 
 .float-btn--top {
   position: fixed;
-  right: var(--edge);
-  bottom: var(--edge);
-  z-index: var(--z-sticky);
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-float);
 }
 
-/* 八态：伪类与预览用的状态类并列 */
+/* 五态：rest / hover / focus-visible / active / current，全部零位移 */
 .float-btn:hover,
-.float-btn.is-hover { background: var(--float-btn-bg-hover); border-color: var(--float-btn-border-hover); color: var(--color-ink); }
+.float-btn.is-hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
 
 .float-btn:focus-visible,
-.float-btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.float-btn.is-focus { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 .float-btn:active,
-.float-btn.is-active { transform: translateY(1px); }
-.float-btn--top:hover > svg,
-.float-btn--top.is-hover > svg { transform: translateY(-2px); }
+.float-btn.is-active {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+  transition: none;
+}
 
 .float-btn:disabled,
 .float-btn[aria-disabled="true"],
-.float-btn.is-disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.float-btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
 
-.float-btn.is-loading { opacity: 0.6; }
 .float-btn[aria-busy="true"] { cursor: progress; }
 
-/* 错误态：无彩色 + 虚线边框 + 叉号，不依赖颜色表意。
+/* 错误态：彩色 + 虚线边框 + 叉号，不依赖颜色单独表意。
    S3（停止）与 S4（播放中断）都保留 data-state="error"。 */
 .float-btn[data-state="error"],
 .float-btn.is-error,
 .float-slot[data-state="error"] .float-btn {
-  color: var(--float-btn-error);
-  border-color: var(--float-btn-error);
+  color: var(--color-error);
+  border-color: var(--color-error);
   border-style: dashed;
 }
 
-/* 播放中反色：浅色为黑底白符，深色为白底黑符，两种主题都足够醒目 */
+/* 播放中：静止反色（ink 底 + paper 符），hover 退一档到 ink-2 */
 .float-btn[data-state="success"],
 .float-btn.is-success,
 .float-slot[data-playing="true"] .float-btn {
@@ -90,8 +94,8 @@
 }
 .float-slot[data-playing="true"] .float-btn:hover,
 .float-slot[data-playing="true"] .float-btn.is-hover {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
+  background: var(--color-ink-2);
+  border-color: var(--color-ink-2);
   color: var(--color-paper);
 }
 
@@ -107,27 +111,20 @@
   animation: float-spin 900ms linear infinite;
 }
 @keyframes float-spin {
-  from { transform: rotate(0deg) scale(1); }
-  to   { transform: rotate(360deg) scale(1); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* S4 仍标记 data-playing=true，但错误样式覆盖反色，避免“看似在播” */
 .float-slot[data-playing="true"][data-state="error"] .float-btn {
-  background: var(--float-btn-bg);
-  border-color: var(--float-btn-error);
+  background: var(--color-paper);
+  border-color: var(--color-error);
   border-style: dashed;
-  color: var(--float-btn-error);
+  color: var(--color-error);
 }
 
-@media (max-width: 40rem) {
-  .float-slot--music { left: var(--space-md); bottom: var(--space-md); width: 2.75rem; height: 2.75rem; }
-  .float-btn--top { right: var(--space-md); bottom: var(--space-md); }
-  .float-btn { width: 2.75rem; height: 2.75rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   .float-btn, .float-btn > svg { transition: none; }
-  .float-btn:active, .float-btn.is-active { transform: none; }
-  .float-btn--top:hover > svg, .float-btn--top.is-hover > svg { transform: none; }
   /* 旋转改为静态缺口弧；去抖逻辑照常运行 */
   .float-slot[data-state="loading"] .float-icon--loading { animation: none; }
 }

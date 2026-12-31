@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/posts/4.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,37 +25,43 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">04</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">技术</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="2024-01-04">2024-01-04</time>
-            </div>
-            <h1 id="postTitle" class="post__title">boto3 操作</h1>
-            <p id="postSubtitle" class="post__subtitle">DynamoDB 与 S3</p>
-            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">boto3</span><span class="post__tag">DynamoDB</span><span class="post__tag">S3</span><span class="post__tag">AWS</span></div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1"><p>boto3 是 AWS 的官方 Python SDK，提供了与 AWS 服务交互的完整功能。在 Python 中使用 boto3 可以轻松操作各种 AWS 服务，如 DynamoDB、S3、EC2 等。本文将重点介绍如何使用 boto3 操作 DynamoDB 和 S3 这两个常用的 AWS 服务。</p>
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 26 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>2026-12-29</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">技术</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="2024-01-04">2024-01-04</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.04</span>
+          </p>
+          <h1 id="postTitle" class="post__title">boto3 操作</h1>
+          <p id="postSubtitle" class="post__subtitle">DynamoDB 与 S3</p>
+          <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">boto3</span><span class="post__tag">DynamoDB</span><span class="post__tag">S3</span><span class="post__tag">AWS</span></div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1"><p>boto3 是 AWS 的官方 Python SDK，提供了与 AWS 服务交互的完整功能。在 Python 中使用 boto3 可以轻松操作各种 AWS 服务，如 DynamoDB、S3、EC2 等。本文将重点介绍如何使用 boto3 操作 DynamoDB 和 S3 这两个常用的 AWS 服务。</p>
 
 <h2>1. 环境准备</h2>
 
@@ -469,9 +475,10 @@ dynamodb = boto3.client('dynamodb', config=config)</code></pre>
 <p>在实际使用中，你可能需要根据具体的业务需求进行调整和扩展。AWS 提供了详细的文档和示例，你可以参考官方文档来了解更多高级功能和最佳实践。</p>
 
 <p>记住，在生产环境中使用 AWS 服务时，要注意安全性、成本控制和性能优化。合理使用 boto3 可以帮助你构建可靠、高效的云应用。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
@@ -479,16 +486,16 @@ dynamodb = boto3.client('dynamodb', config=config)</code></pre>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M9 7v10M15 7v10"/>
     </svg>
-    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M12 4a8 8 0 1 1-8 8"/>
     </svg>
-    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
@@ -497,7 +504,7 @@ dynamodb = boto3.client('dynamodb', config=config)</code></pre>
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

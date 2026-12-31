@@ -1,78 +1,87 @@
+/* 栏册 MARGINALIA · 设计令牌
+ * 一栏身份（.rail）+ 一栏内容（.ledger / main.post）。
+ * 暖纸、深墨、青墨强调；两个声部：等宽（读数）与无衬线（散文）。
+ * 零位移、零阴影、零渐变；唯一强调色只出现在线与小字。 */
 :root {
   color-scheme: light;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-l: 32px; --space-lg: 24px; --space-xl: 40px; --space-xl2: 48px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.90625rem; --text-lg: 1.08rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem;
-  --text-display-s: clamp(2rem, 3.2vw + 0.75rem, 3.25rem); --text-display: clamp(1.75rem, 2.4vw + 1rem, 2.5rem);
-  --text-section: clamp(1.25rem, 1.4vw + 0.75rem, 1.75rem); --text-title: 1.125rem; --text-lead: 1.125rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 160ms; --dur-long: 420ms;
-  --color-error: oklch(48% 0.11 27); --color-success: oklch(48% 0.09 150);
 
-  /* 版面：单栏中轴，所有内容同轴，宽度由 --measure 决定 */
-  --edge: 29px;
-  --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
-  /* 正文测量宽度 40rem ≈ 640px ≈ 中文 37 字/行；宽块（目录 / 翻页器 / 文章宽元素）基准 920px */
-  --measure: 40rem; --measure-wide: 920px;
+  /* ===== 版面（一栏 216px + 44 gap + 1px 竖线 + 44 padding + 1fr）===== */
+  --frame: 72.5rem;
+  --rail: 13.5rem;
+  --rail-gap: 2.75rem;
+  --col-date: 5.25rem;
+  --measure: 40.5rem;
 
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  /* ===== 间距（4px 基准）===== */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --s7: 28px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px; --s20: 80px; --s24: 96px;
 
-  /* 纸本刻度：近中性纸墨，色度≤0.008，视觉仍为黑白灰 */
-  --color-paper: #FBFAF8;
-  --color-ink: #17171A;
-  --color-ink-2: #57575B;
-  --color-muted: #636367;
-  --color-rule: oklch(0 0 0 / 0.14);
-  --color-rule-strong: oklch(0 0 0 / 0.56);
-  --color-rule-2: oklch(0 0 0 / 0.56);
-  --color-code-bg: #F1F0EB;
-  --color-code-chip: #E4E3E0;
-  --color-code-rule: oklch(0 0 0 / 0.16);
-  --color-code-ink: #2C2C30;
-  /* 无彩色强调色：链接靠下划线与反色区分 */
-  --color-accent: #17171A;
-  --color-accent-ink: #FBFAF8;
-  --color-focus: #17171A;
+  /* ===== 字号 ===== */
+  --fs-wordmark: clamp(2rem, 1.1vw + 1.62rem, 2.75rem);
+  --fs-post-title: clamp(1.625rem, 1.85vw + 0.9rem, 2.375rem);
+  --fs-post-sub: 1.125rem;
+  --fs-h2: 1.4375rem;
+  --fs-h3: 1.125rem;
+  --fs-body: 1.0625rem;
+  --fs-entry: 1.0625rem;
+  --fs-entry-sub: 0.9375rem;
+  --fs-excerpt: 0.9375rem;
+  --fs-lead: 0.9375rem;
+  --fs-label: 0.75rem;
+  --fs-meta: 0.75rem;
+  --fs-micro: 0.6875rem;
 
-  /* 悬浮控件：纸色半透明底 + 主刻线描边，两种主题都可辨 */
-  --float-btn-bg: oklch(98.5% 0 0 / 0.86);
-  --float-btn-bg-hover: #E8E7E2;
-  --float-btn-border: oklch(0 0 0 / 0.56);
-  --float-btn-border-hover: #17171A;
-  --float-btn-ink: #57575B;
-  --float-btn-error: oklch(48% 0 0);
+  /* ===== 颜色（浅色：暖纸 / 深墨 / 青墨）===== */
+  --color-paper: #F4F0E6;
+  --color-surface: #EDE6D6;
+  --color-chip: #E1D8C4;
+  --color-ink: #1C1A17;
+  --color-ink-2: #4A443A;
+  --color-muted: #6B6353;
+  --color-rule: rgba(28, 26, 23, 0.13);
+  --color-rule-strong: rgba(28, 26, 23, 0.55);
+  --color-accent: #2E5A5F;
+  --color-on-accent: #F4F0E6;
+  --color-focus: #2E5A5F;
+  --color-error: #93322A;
+  --color-error-onink: #E9A79B;
 
-  --font-display: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans Mono", ui-monospace, monospace;
+  /* ===== 字体（中文回退必须补在等宽栈末尾）===== */
+  --font-ui: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace, monospace, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: 0; --display-weight: 500;
+  /* ===== 圆角 / 线 / 动效 / 层级 ===== */
+  --radius: 0;
+  --radius-round: 50%;
+  --rule-hair: 1px;
+  --rule-marker: 2px;
+  --dur-1: 100ms;
+  --dur-2: 140ms;
+  --dur-3: 160ms;
+  --dur-theme: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --z-rail: 1;
+  --z-float: 200;
+  --z-backdrop: 290;
+  --z-panel: 300;
+  --z-notice: 500;
+  --z-skip: 600;
 }
 
-/* 深色：纸墨互换，代码表面抬升，线色跟随墨而非背景 */
+/* 深色：纸墨互换，青墨提亮；error 与 error-onink 互斥使用 */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #111113;
-  --color-ink: #EDEDEA;
-  --color-ink-2: #A6A6A3;
-  --color-muted: #949497;
-  --color-rule: oklch(100% 0 0 / 0.14);
-  --color-rule-strong: oklch(100% 0 0 / 0.48);
-  --color-rule-2: oklch(100% 0 0 / 0.48);
-  --color-code-bg: #202024;
-  --color-code-chip: #2C2C2E;
-  --color-code-rule: oklch(100% 0 0 / 0.16);
-  --color-code-ink: #D8D8D4;
-  --color-accent: #EDEDEA;
-  --color-accent-ink: #111113;
-  --color-focus: #EDEDEA;
-
-  --float-btn-bg: oklch(15.5% 0 0 / 0.9);
-  --float-btn-bg-hover: #27272B;
-  --float-btn-border: oklch(100% 0 0 / 0.48);
-  --float-btn-border-hover: #EDEDEA;
-  --float-btn-ink: #A6A6A3;
-  --float-btn-error: oklch(72% 0 0);
+  --color-paper: #17140F;
+  --color-surface: #1F1B15;
+  --color-chip: #2B251C;
+  --color-ink: #EDE7DA;
+  --color-ink-2: #B7AE9C;
+  --color-muted: #8F8676;
+  --color-rule: rgba(237, 231, 218, 0.14);
+  --color-rule-strong: rgba(237, 231, 218, 0.48);
+  --color-accent: #86AFAC;
+  --color-on-accent: #17140F;
+  --color-focus: #86AFAC;
+  --color-error: #E29A8C;
+  --color-error-onink: #93322A;
 }

@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/posts/20.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -25,37 +25,43 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <button id="tocToggle" class="toc-toggle" type="button"
+  <button id="tocToggle" class="float-btn toc-toggle" type="button"
           aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
   </button>
   <div id="tocBackdrop" class="toc-backdrop" hidden></div>
-  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
-  <main class="post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <div class="post__head-grid">
-          <div class="post__issue" aria-hidden="true">
-            <span class="post__issue-num">20</span>
-            <span class="post__issue-label">期</span>
-          </div>
-          <div class="post__headline">
-            <div class="post__eyebrow">
-              <span id="postCategory">技术</span>
-              <span class="post__eyebrow-sep">/</span>
-              <time id="postDate" datetime="2026-12-25">2026-12-25</time>
-            </div>
-            <h1 id="postTitle" class="post__title">Blood 语言入门</h1>
-            <p id="postSubtitle" class="post__subtitle">安装、语法与测试</p>
-            <div id="postTags" class="post__tags"><span class="post__tag">Blood</span><span class="post__tag">系统编程</span><span class="post__tag">编译期所有权</span><span class="post__tag">类型化效应</span><span class="post__tag">属性测试</span><span class="post__tag">结构化并发</span><span class="post__tag">WebAssembly</span></div>
-          </div>
-        </div>
-      </header>
-      <div id="postContent" class="post__body" tabindex="-1"><p>Blood 是 Anomaly（OpenCode 团队）在 2026 年 12 月开源的系统编程语言，编译目标是原生机器码和 WebAssembly。它把<strong>编译期所有权检查、类型化效应、结构化并发和内置测试/验证</strong>放进同一套工具链：不靠 GC，也不需要手写生命周期参数；函数把依赖的系统服务写进签名，测试时直接替换成内存实现。</p>
+  <div class="frame">
+    <aside class="rail">
+      <a class="rail__name rail__name--sm" href="../index.html">DRGJU</a>
+      <a class="rail__back" href="../index.html">返回目录</a>
+      <dl class="rail__meta">
+        <div class="rail__meta-item"><dt>期</dt><dd>第 26 期</dd></div>
+        <div class="rail__meta-item"><dt>更新</dt><dd>2026-12-29</dd></div>
+      </dl>
+      <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换到深色主题">深色</button>
+      <div class="rail__toc">
+        <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+      </div>
+    </aside>
+
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <p class="post__eyebrow">
+            <span id="postCategory" class="label">技术</span>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <time id="postDate" class="label" datetime="2026-12-25">2026-12-25</time>
+            <span class="post__sep" aria-hidden="true">·</span>
+            <span class="label">No.20</span>
+          </p>
+          <h1 id="postTitle" class="post__title">Blood 语言入门</h1>
+          <p id="postSubtitle" class="post__subtitle">安装、语法与测试</p>
+          <div id="postTags" class="post__tags"><span class="post__tag">Blood</span><span class="post__tag">系统编程</span><span class="post__tag">编译期所有权</span><span class="post__tag">类型化效应</span><span class="post__tag">属性测试</span><span class="post__tag">结构化并发</span><span class="post__tag">WebAssembly</span></div>
+        </header>
+        <div id="postContent" class="post__body" tabindex="-1"><p>Blood 是 Anomaly（OpenCode 团队）在 2026 年 12 月开源的系统编程语言，编译目标是原生机器码和 WebAssembly。它把<strong>编译期所有权检查、类型化效应、结构化并发和内置测试/验证</strong>放进同一套工具链：不靠 GC，也不需要手写生命周期参数；函数把依赖的系统服务写进签名，测试时直接替换成内存实现。</p>
 
 <p><strong>先说清楚现状</strong>：Blood 处于 early pre-alpha，1.0 之前不承诺向后兼容，所有权检查器有已知缺口，密码学与 TLS 未经审计，官方明确要求不要用于生产。这篇只讲怎么装、怎么写、怎么测，让你在本地把这门语言跑起来并建立正确的心智模型。</p>
 
@@ -403,9 +409,10 @@ blood build app.main --target wasm32-unknown-unknown -o app.wasm</code></pre>
 </table></div>
 
 <p>Blood 最值得学的不是语法本身，而是它把「函数依赖什么、可能怎么失败、如何被验证」直接写进签名和工具链的思路。哪怕暂时不把它用于生产，这套设计也足以给日常工程里的测试与依赖管理提供参照。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
+  </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 
@@ -413,16 +420,16 @@ blood build app.main --target wasm32-unknown-unknown -o app.wasm</code></pre>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M9 7v10M15 7v10"/>
     </svg>
-    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M12 4a8 8 0 1 1-8 8"/>
     </svg>
-    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false" hidden>
       <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
@@ -431,7 +438,7 @@ blood build app.main --target wasm32-unknown-unknown -o app.wasm</code></pre>
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>
